@@ -29,3 +29,7 @@ Print Assumptions map_euler.
 From PLCA Require Import Components.
 Print Assumptions PLCA_euler_le.
 Print Assumptions euler_tight.
+
+(* B の段階 3 前半：最も深い成分（単独でない Circuit がちょうど 1 つの成分）が存在する。期待値: Closed *)
+From PLCA Require Import Deepest.
+Print Assumptions deepest.

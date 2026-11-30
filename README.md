@@ -116,7 +116,7 @@ Area が周の Circuit の左側にあるという埋め込みの約束のもと
 
 **進捗：** 1 の土台として `Graph.v`（連結なグラフでは 辺 ≥ 点 − 1）と `MapEuler.v`（`map_euler`：頂点条件をもつ連結な地図で |P| + |C| ≤ |L| + 2、両側が別の Circuit である Line を外す帰納法）を証明済み（公理なし）。
 
-**段階 2 済（2026-12-01 02:10、`Components.v`、公理なし）：**
+**段階 2 済（2026-12-01 01:57、`Components.v`、公理なし）：**
 - `Graph.v` を等号が決定可能な任意の型 V に一般化し、到達可能性の決定手続き `gconn_dec` を追加。BFS ではなく「辺 (a,b) を足したグラフで p から q へ行ける ⇔ 元のグラフで行けるか、a か b を経由して行ける」（`gconn_cons_iff`）を使った辺の数の帰納法なので、燃料は不要。
 - 成分は代表元 `rep p`（P の中で p と Line でつながる最初の Point）で表す。成分 r の Point・Line・Circuit は `Pr r`・`Lr r`・`Cr r`（Circuit は先頭の点 `cpt c` の代表元で分類）。成分の代表元の列は `R = nodup (map rep P)`。
 - `component_ok`：各成分が `MapOK` を満たす（頂点条件と連結性も成分に制限できる）。
@@ -130,6 +130,35 @@ Circuit が 2 つ以上の Area を「多い Area」、成分 K について「o
 H の辺のうち多い Area へ行くものの数を E' とすると、1 つだけの Area は葉なので E' = (|C| − 1) − (1 つだけの Area の数) = k + (多い Area の数) − 1、
 また E' ≥ 2·(多い Area の数)、Σ m_K = E' + 1。すべての K で m_K ≥ 2 と仮定すると矛盾するので、m_K ≤ 1 の成分 K がある。
 この K では、高々 1 つを除くすべての Circuit c の Area が [c] だけ（穴なし）。
+
+**段階 3 前半 済（2026-12-01、`Deepest.v`、公理なし）：**
+- `sole c`：[c] だけからなる Area がある（穴のない面）。outermost は単独でない。`N r`：成分 r の単独でない Circuit の数。
+- `world` / `world_all`：成分 r の（outermost 以外の）Circuit がすべて単独なら、PLCAconnect は成分 r の外へ出られないので、すべての Point が成分 r にある（k = 1）。
+- `N_pos`：どの成分でも N r ≥ 1（outermost が成分に入ってしまうので）。
+- `areas_perm`：Area の Circuit を並べたものは、outermost 以外の Circuit の並べ替え。
+- `deepest`：euler のもとで N r = 1 の成分がある（上の数え上げ）。この成分を K、その単独でない Circuit を c0 とする。
+  k ≥ 2 なら `world_all` から o は K に入らず、c0 は 2 つ以上の Circuit をもつ Area に属する。k = 1 なら c0 = o。
+
+### 段階 3 後半の設計（2026-12-01）：耳の存在を耳分解で示す
+
+K（連結、χ = 2、各 Circuit は閉じた trail なので、どの Line も両側の Circuit が異なる）について、K が単純閉路でなければ、
+次の性質をもつ耳 F（y から z への道、y = z も可）がある：
+(a) F の途中の点は K で次数 2、(b) F の両側の Circuit n1 ≠ n2 はちょうど F だけを共有する（つなぐと閉じた trail になる）、
+(c) n1 は単独、n2 は outermost でない（n2 は c0 でもよい）。これで add_inline（F が 1 本）か add_inpath の逆になる。
+
+手順：
+1. **グラフの耳分解**（平面性と無関係）：G が連結で橋がなく、H ⊆ G が連結で橋がない部分（閉じた trail の Line 全体など）で H ≠ G なら、
+   G − F が連結で橋がなく H を含む耳 F（途中の点は G で次数 2、F の Line は H にない）がある。
+   H から耳を 1 つずつ足して G に達する列をつくり、最後の耳をとる（耳の存在：H に触れる H の外の Line e を取り、G − e で e の先から H へ戻る最短の道）。
+2. **球面では「両側が同じ Circuit の Line は橋」**：両側が同じ Circuit f = l X (rev l) Y の Line l を外して G − l が連結なら、
+   f を X と Y に分けた地図が MapOK を満たし、|C| が 1 増え |L| が 1 減るので `map_euler` に反する（X が空なら端点の次数が 1 で連結性に反する）。
+   地図の手術として「両側が同じ Line を外して Circuit を 2 つに分ける」を作る（MapEuler の Delete と同程度）。
+3. **耳を外した地図**：F の最初の Line を MapEuler の Delete で外し（両側が異なる）、残りは端点の次数が 1 の Line を順に外す（「垂れ下がった Line を外す」手術）。
+   n1 と n2 が F 以外の Line l' を共有していたら、外した後の地図で l' の両側が同じ Circuit になるが、1 により G − F には橋がないので 2 に反する。よって (b)。
+4. **(c) の選び方**：H を次のように選ぶ。k = 1（c0 = o、o は単純閉路）なら H = o の Line。K の Line が o の Line だけなら K は単純閉路（single_loop）。
+   k ≥ 2 なら、K の Line が c0 の Line だけでなければ H = c0 の Line、そうなら H = c0 以外の Circuit f の Line（K の Line が f の Line だけなら |C_K| = 2 で単純閉路）。
+   F の Line は H にないので、F の両側は H をとった Circuit ではない。両側のうち c0 でない方を n1（単独）とする。k = 1 では両側とも o でない。
+5. K が単純閉路（|C_K| = 2）なら、k = 1 なら single_loop、k ≥ 2 なら add_loop の逆。
 
 当初足りなかった土台：組合せ地図（向きつき Line、Circuit による「次」、点のまわりの回転）について、オイラー標数 χ ≤ 2、橋と面の関係、耳分解の存在。リスト上で一から作るか、math-comp の fourcolor（hypermap の genus・Euler・Jordan の形式化がある）を使うかの選択が必要。
 

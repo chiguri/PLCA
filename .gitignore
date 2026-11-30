@@ -1,0 +1,13 @@
+
+.Makefile.d
+CoqMakefile.conf
+Makefile
+Makefile.conf
+*.cache
+
+.*.aux
+*.glob
+*.vo
+*.vok
+*.vos
+html/

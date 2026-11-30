@@ -1,0 +1,105 @@
+# PLCA3 — PLCA 平面性の Rocq 9 での再検証
+
+PLCA2（Coq 8.4pl6 向け、最終コミット 859b682 / 2016-08-03）を Rocq 9.0 に移植し、
+平面性の証明（Moriguchi, Goto, Takahashi, SCSS 2016 の Theorem 5.1）が本当に通るかを確認するためのプロジェクト。
+
+## 現状
+
+### 「平面である」の定義（目標1、2026-11-30）
+
+`Parameter PLCAplanar` と `Axiom PLCA_is_planar` は削除し、`theories/PLCAembedding.v` で具体的に定義した。
+
+`PLCAplanar P L C A o := exists emb : Point -> Q×Q, PLCAembedding P L A o emb`
+
+各 Line は両端点の像を結ぶ**直線の線分**として描く。条件（`Record PLCAembedding`）：
+
+| フィールド | 意味 |
+|---|---|
+| `emb_injective` | 異なる Point は異なる場所へ |
+| `emb_point_line` | Point が Line に乗るのはその端点のときだけ |
+| `emb_line_line` | 異なる Line の共有点は、共通の端点 Point に限る（交差・重なりなし） |
+| `emb_area_wind` | Area の巻き数（周の Circuit の巻き数の和）は図形外で 0 か 1 |
+| `emb_area_point` / `emb_area_line` | Area の領域（巻き数 1）に境界以外の Point / Line が浮いていない |
+| `emb_area_connected` | Area の領域はひとつながり（図形に触れない折れ線で結べる） |
+| `emb_outer_point` / `emb_outer_line` | outermost の外側に Point / Line がない（内側の巻き数 -1） |
+
+- 向きの約束：Area は周の各 Circuit の左側にある（外周は反時計回り、穴は時計回り、outermost は時計回り）。論文図6の向きと一致する。鏡像で反転するだけなので一般性は失われない。
+- 「指定にない Circle が面していない」は、`emb_area_wind`・`emb_area_line` と consistency から導ける（その Circle の辺は Area の周の辺でなければならない）ので、独立の条件にはしていない。
+- `emb_area_wind`（0 か 1）と `emb_area_connected` は指定の条件に追加したもの。無いと、離れた 2 つの三角形の内側を 1 つの Area として登録した図形も「平面」になり、euler が成り立たない。
+- `PLCAgeometry.v`：線分上判定 `on_seg`、巻き数 `wind_edge`（+x 方向の半直線と辺の符号つき交差数、半開区間の規則）。座標が Q なので、線分同士の交点や中点は必ず Q×Q に入り、Q 上の判定と実平面上の判定が一致する。
+- `tests/Examples.v`：論文図6の三角形と、穴あき正方形で巻き数を計算して確認（向きを逆にした Area が -1 になる反例も含む）。
+- `tests/Triangle.v`：論文図6の三角形が `PLCAembedding` の 9 条件をすべて満たすことを証明（`triangle_planar`、公理なし）。定義が矛盾していないことの確認。
+- `PLCAgeometry.v` の補題：`on_seg_param` / `param_on_seg`（線分上の点 ⇔ a + t(b−a), t∈[0,1]）、`convex_pos` など。
+
+`PLCAequiv.v`：PLCA-equivalence の定義（PLCA2 の PLCAequivalence.v から定義部分だけ取り出したもの）と、埋め込み・euler がそれで保たれることの証明。
+`ReplaceCircuit.v`・`PLCAconnectpath.v` は機械変換のまま通ったので `wip/` から `theories/` へ移した。
+
+目標2は `PLCA_is_planar_statement`（PLCAplanar.v）として命題の形で置き、公理にはしていない。
+`IPLCA_is_planar` はこの命題を仮定として受け取る形に変えた。
+
+`Print Assumptions` は `IPLCA_satisfies_planarity_condition`・`IPLCA_is_planar` ともに Closed under the global context。
+
+### 平面性条件（論文 Theorem 5.1）
+
+- `theories/` の PLCA2 由来ファイルは Rocq 9.0.0 + Stdlib 9.0.0 でコンパイル成功。
+- `IPLCA_satisfies_planarity_condition`（帰納的 PLCA は constraints / consistency / connected / euler を満たす）は公理・admit なし。
+
+## 目標2・3 の進め方（案）
+
+記号：Cond = constraints ∧ consistency ∧ connected、Emb = 埋め込みが存在（PLCAplanar）、I = 帰納的構築、≈ = PLCA-equivalence。
+
+| | 内容 | 状態 |
+|---|---|---|
+| (A) | I ⇒ Cond ∧ euler | 済（PLCA2 から移植） |
+| (B) | Cond ∧ euler ⇒ ∃ I' ≈（組合せ的 Realizability、論文 Thm 5.2） | PLCA2 に途中まで（`wip/`、admit あり、Lemma 5.1 は手証明のみ） |
+| (C) | I ⇒ Emb | 未着手 |
+| (D) | Cond ∧ Emb ⇒ ∃ I' ≈（幾何的分解） | 未着手 |
+| (E) | Emb と euler は ≈ で保たれる | **済**（`PLCAequiv.v`：`PLCAeq_planar`, `PLCAeq_euler`、論文 Lemma 4.1） |
+
+- 目標2 の ⇒（euler ⇒ Emb）= (B) + (C) + (E)
+- 目標2 の ⇐（Emb ⇒ euler）= (D) + (A) + (E)
+- 目標3（平面な PLCA はすべて I で作れる）= (D)。組合せ版としては (B)
+
+難所：
+
+- (C) の `add_inline`：既存の 2 点 y, z を新しい 1 本の線分で結ぶが、面が凸でないと線分が面の中を通らない。線分で描く以上、描き直し（Fáry の定理相当）が必要になる。`add_inpath` / `add_loop` は新しい点を自由に置けるので、面の中に収まるよう配置できる見込み。候補：(1) 帰納法の不変条件を強める（例：各面が凸になるよう描き直せることを保つ）、(2) まず折れ線の埋め込みを作り、別に「折れ線 ⇒ 線分」(Fáry) を示す。
+- (D)：多角形版の Jordan 曲線定理（巻き数で内外が決まり、内外はそれぞれ連結）と、「2 つの異なる Area にはさまれた Line を取り除くと、その 2 つの領域がつながって 1 つの Area になる」補題が中心。帰納法で `single_loop` まで分解する。
+- 着手順の提案：~~図6の三角形で `PLCAembedding` を完全に証明~~（済）→ ~~(E)~~（済）→ 多角形の基本補題 → (D) → (C) → (B)。
+
+## 未移植（`wip/`）
+
+Realizability（Theorem 5.2）や MergeArea 関連の 13 ファイル。機械変換だけでは通っていない。
+元から PLCA2 時点で `admit` / `Admitted` が残っているもの：
+
+| ファイル | 残っている穴 |
+|---|---|
+| IPLCArealizability.v | `admit` 1 箇所（177 行付近） |
+| MAconnected.v | `Admitted`（中身は admit のみ） |
+| MAconsistency.v | `admit` 6 箇所 |
+| MAexists.v | `Admitted` 2 つ |
+| PLCAplanarInOut.v | `Admitted` 4 つ + `admit` 1 |
+
+Rocq 9 で最初に止まる箇所：PLCAequivalence.v 259 行（bullet）、MergeArea.v 93 行、PLCAplanarInOut.v 162 行（自動命名の変化）。
+PLCA2 時点（8.4）でこれらがそもそもビルドできていたかは未確認。
+
+## ビルド
+
+```
+rocq makefile -f _CoqProject -o Makefile
+make
+rocq c -Q theories PLCA Assumptions.v
+rocq c -Q theories PLCA tests/Examples.v
+rocq c -Q theories PLCA tests/Triangle.v
+```
+
+## 移植方法（記録）
+
+PLCA2 の .v を、次の機械的な変換で Rocq 9 向けにした（変換スクリプトは役目を終えたので削除済み）。
+
+- `Require Import List Arith Omega ...` → `From Stdlib Require Import ... Lia` / `From PLCA Require Import ...`
+- `omega` → `lia`、`elimtype False` → `exfalso`
+- セクション外の `Hint` → `#[export] Hint ... : core`（セクション内は 8.4 同様ローカル）
+- 各ファイル先頭で `theories/Compat84.v` を読み込む：Rocq 9 で消えた算術補題名（`plus_comm`, `plus_assoc`, `le_trans` など）を 8.4 と同じ型で `lia` により再証明したもの。公理は追加していない
+- 手修正 1 件：PLCAconstraints.v の `simpl Hle` → `simpl in Hle`
+
+以後 `theories/` は直接編集している。

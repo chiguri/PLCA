@@ -1,0 +1,24 @@
+-Q theories PLCA
+-arg -w -arg -deprecated,-notation-overridden
+
+theories/Compat84.v
+theories/PLCAgeometry.v
+theories/PLCAembedding.v
+theories/EqIn.v
+theories/Rotate.v
+theories/SetRemove.v
+theories/PLCAobject.v
+theories/PLCAtrail.v
+theories/PLCApath.v
+theories/PLCAconsistency.v
+theories/PLCAconstraints.v
+theories/InductivePLCA.v
+theories/PLCAplanar.v
+theories/IPLCAconsistency.v
+theories/IPLCAconnect_add_inline.v
+theories/IPLCAconnect_add_inpath.v
+theories/IPLCAconnect_add_loop.v
+theories/IPLCAconnect_add_outpath.v
+theories/IPLCAconnected.v
+theories/IPLCAeuler.v
+theories/IPLCAplanarity.v

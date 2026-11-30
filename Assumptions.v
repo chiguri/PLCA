@@ -33,3 +33,7 @@ Print Assumptions euler_tight.
 (* B の段階 3 前半：最も深い成分（単独でない Circuit がちょうど 1 つの成分）が存在する。期待値: Closed *)
 From PLCA Require Import Deepest.
 Print Assumptions deepest.
+
+(* 球面（|P| + |C| = |L| + 2 の連結な地図）では、両側が同じ Circuit の Line は橋。期待値: Closed *)
+From PLCA Require Import Split.
+Print Assumptions same_face_bridge.

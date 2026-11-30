@@ -160,6 +160,11 @@ K（連結、χ = 2、各 Circuit は閉じた trail なので、どの Line も
    F の Line は H にないので、F の両側は H をとった Circuit ではない。両側のうち c0 でない方を n1（単独）とする。k = 1 では両側とも o でない。
 5. K が単純閉路（|C_K| = 2）なら、k = 1 なら single_loop、k ≥ 2 なら add_loop の逆。
 
+**手順 2 済（2026-12-01、`Split.v`、公理なし）：** `same_face_bridge`：|P| + |C| = |L| + 2 の地図（`MapOK`）で、
+Circuit c が l と reverse l の両方を含むなら、l を外したグラフは連結でない。
+c を l X1 (reverse l) X2 と回したとき、連結なら X1・X2 は空でなく（空なら端点から出る Line が r だけになる、`X1_nonempty`）、
+c を X1 と X2 に分けた地図が `MapOK` を満たす（`split_ok`）ので、`map_euler` に反する。
+
 当初足りなかった土台：組合せ地図（向きつき Line、Circuit による「次」、点のまわりの回転）について、オイラー標数 χ ≤ 2、橋と面の関係、耳分解の存在。リスト上で一から作るか、math-comp の fourcolor（hypermap の genus・Euler・Jordan の形式化がある）を使うかの選択が必要。
 
 ### B の次の段階（設計、2026-12-01 01:40）

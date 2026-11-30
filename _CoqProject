@@ -27,6 +27,7 @@ theories/Graph.v
 theories/MapEuler.v
 theories/Components.v
 theories/Deepest.v
+theories/Split.v
 theories/IPLCAplanarity.v
 theories/ReplaceCircuit.v
 theories/PLCAconnectpath.v

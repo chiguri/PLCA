@@ -244,7 +244,11 @@ A' = (m :: (a1 − n1)) :: (A − {a1, [n2]})（a1 は n1 の Area、n2 は単�
   → 同じ Area の異なる Circuit は別の成分：済（2026-12-01 04:11、`Stage4.v` の `same_area_comp`、公理なし。Components.v に `H_bound`・`H_conn` を追加）。
 - consistency の 14 項目：K の部分は ear_data の ed_map（MapOK）から、他の成分はそのまま。o ≠ n1, n2、m は o の回転でない、DistinctC は Line の共有から。
 - vertex：K の点は ed_map の頂点条件（Cr r 上）を C' 全体へ移す（他の成分の Circuit は K の Line を含まない）。他の点はそのまま。
-- connected：成分の連結性と H の連結性から PLCAconnected を組み立てる補題（`connect_H` の逆向き）が要る。
+- connected（方針更新 2026-12-01 04:13）：X の object から X' の object への写像 φ を作り、PLCAconnect の導出を移す。
+  残る object はそのまま、途中の点と F の Line は point y、n1・n2・[n2] は circuit m、a1 は a1' = m :: (a1 − n1) へ。
+  各構成子の場合：F の Line に乗る点は途中の点か y・z（z と y は K' の Line でつながる）、F の Line を含む Circuit は n1・n2、
+  U・W の Line は m に含まれ、a1 の Circuit は a1' に含まれる。X' のどの object も φ の像なので、X の connected から X' の connected が出る。
+  K' の性質は成分のリスト（Pr r, Lr r, Cr r）上で得ているので、全体のリスト（P' P F など）へ移す補題も要る。
 - euler：算術。
 **作業の分け方：** (4.1) ≈' の定義と保存則、(4.2) 外した X' が条件と euler を満たすこと、(4.3) Y' 上で lxy・lyz・lzx を選んで I の構成子を使い Y ≈' X を示す、(4.4) 基底（single_loop）、(4.5) |L| についての帰納法でまとめる。
 

@@ -92,3 +92,48 @@ apply eq_ul_cases; right; destruct d1, d2; unfold reverse; simpl in *; subst; re
 Qed.
 
 End Merged.
+
+(** ** 同じ Area の異なる Circuit は別の成分にある（H に重複辺がない） *)
+
+From PLCA Require Import PLCAconstraints PLCAconsistency PLCAplanar.
+
+Section SameArea.
+
+Variables (P : list Point) (L : list Line) (C : list Circuit) (A : list Area) (o : Circuit).
+Hypothesis CT : PLCAconstraints L C A o.
+Hypothesis CS : PLCAconsistency P L C A o.
+Hypothesis VX : PLCAvertex P L C.
+Hypothesis CN : PLCAconnected P L C A.
+Hypothesis EU : PLCAeuler P L C A.
+
+Theorem same_area_comp (a : Area) (c1 c2 : Circuit) :
+  In a A -> In c1 a -> In c2 a -> c1 <> c2 -> rep P L (cpt c1) <> rep P L (cpt c2).
+Proof.
+intros Ha I1 I2 Ne Er.
+assert (CS' := CS); destruct CS' as (PL & LP & LC & CL & CA & AC & O1 & O2 & CC & AA & DP & DL & DC & DA).
+set (K := remove eq_listline_dec c2 (remove eq_listline_dec o C)).
+assert (Hc1 : In c1 C) by exact (AC c1 a Ha I1).
+assert (N1 : c1 <> o) by (intros ->; exact (o_not_in_area P L C A o CS a Ha I1)).
+assert (N2 : c2 <> o) by (intros ->; exact (o_not_in_area P L C A o CS a Ha I2)).
+assert (Hc2 : In c2 C) by exact (AC c2 a Ha I2).
+assert (E12 : edgef P L A c2 = edgef P L A c1).
+{ unfold edgef; rewrite Er, (area_of_spec P L C A o CS a c1 Ha I1), (area_of_spec P L C A o CS a c2 Ha I2); reflexivity. }
+assert (Le := H_bound P L C A o CT CS K).
+assert (LK : S (length K) = length (remove eq_listline_dec o C)).
+{ apply remove_length_in; [apply NoDup_remove_gen, (NoDup_C P L C A o CS) | apply in_in_remove; assumption]. }
+assert (LC' : S (length (remove eq_listline_dec o C)) = length C) by exact (remove_length_in eq_listline_dec o C (NoDup_C P L C A o CS) O1).
+destruct (euler_tight P L C A o CT CS VX CN EU) as [Ek _].
+assert (Le' : length (R P L) + length A <= S (length K)).
+{ apply Le.
+  - intros c Hc; unfold K in Hc; apply in_remove in Hc; destruct Hc as [Hc _]; apply in_remove in Hc; tauto.
+  - intros v w Hv Hw. apply (gconn_mono (EH P L C A o)); [| exact (H_conn P L C A o CT CS CN v w Hv Hw)].
+    intros e He; unfold EH in He; apply in_map_iff in He; destruct He as [c [<- Hc]].
+    destruct (eq_listline_dec c c2) as [-> | Nc].
+    + change (inl (rep P L (cpt c2)), inr (area_of A c2)) with (edgef P L A c2); rewrite E12.
+      apply in_map; unfold K; apply in_in_remove; [exact Ne | apply in_in_remove; assumption].
+    + change (inl (rep P L (cpt c)), inr (area_of A c)) with (edgef P L A c).
+      apply in_map; unfold K; apply in_in_remove; assumption. }
+unfold Circuit, Line, Point in *; lia.
+Qed.
+
+End SameArea.

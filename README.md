@@ -241,6 +241,7 @@ A' = (m :: (a1 − n1)) :: (A − {a1, [n2]})（a1 は n1 の Area、n2 は単�
 - constraints：m は閉じた trail で長さ 3 以上（向きを無視して同じ Line を 2 度通らない閉じた walk は trail、長さ 2 なら同じ Line の往復になり two_sided に反する）。
   Area の条件：同じ Area の異なる Circuit は別の成分にある（H が木なので重複辺がない：重複辺を 1 本除いても連結で connected_edges に反する）ので、m と a1 の他の Circuit は点を共有しない。
   → m が閉じた trail で長さ 3 以上：済（2026-12-01 04:10、`Stage4.v` の `m_trail`、公理なし。`walk_trail` を使う）。
+  → 同じ Area の異なる Circuit は別の成分：済（2026-12-01 04:11、`Stage4.v` の `same_area_comp`、公理なし。Components.v に `H_bound`・`H_conn` を追加）。
 - consistency の 14 項目：K の部分は ear_data の ed_map（MapOK）から、他の成分はそのまま。o ≠ n1, n2、m は o の回転でない、DistinctC は Line の共有から。
 - vertex：K の点は ed_map の頂点条件（Cr r 上）を C' 全体へ移す（他の成分の Circuit は K の Line を含まない）。他の点はそのまま。
 - connected：成分の連結性と H の連結性から PLCAconnected を組み立てる補題（`connect_H` の逆向き）が要る。

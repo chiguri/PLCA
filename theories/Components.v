@@ -443,6 +443,39 @@ induction 1 as [p l Hp Hl Hpl | l c Hl Hc Hlc | c a Hc Ha Hca | x y _ IH | x y z
 - exact (gconn_trans _ _ _ _ IH1 IH2).
 Qed.
 
+Definition edgef (c : Circuit) : (Point + Area) * (Point + Area) := (inl (rep (cpt c)), inr (area_of c)).
+
+Lemma NoDup_VH : NoDup VH.
+Proof.
+apply NoDup_app_gen; [apply NoDup_map_inj; [intros x y E; injection E; auto | exact NoDup_R] |
+  apply NoDup_map_inj; [intros x y E; injection E; auto | exact NoDup_A] |].
+intros x H1 H2; apply in_map_iff in H1, H2; destruct H1 as [? [<- _]], H2 as [? [E _]]; discriminate.
+Qed.
+
+(** H の辺の一部 K だけで連結なら、k + |A| ≤ |K| + 1 *)
+Lemma H_bound (K : list Circuit) :
+  (forall c, In c K -> In c C /\ c <> o) -> gconnected VH (map edgef K) -> length R + length A <= S (length K).
+Proof.
+assert (CS' := CS); destruct CS' as (PL & LP & LC & CL & CA & AC & O1 & O2 & CC & AA & DP & DL & DC & DA).
+intros HK Hc. assert (Le := connected_edges hdec (map edgef K) VH NoDup_VH).
+unfold VH in Le; rewrite length_app, !length_map in Le. apply Le; [| exact Hc].
+intros e He; apply in_map_iff in He; destruct He as [c [<- Hc']]; destruct (HK c Hc') as [HcC Nc].
+unfold edgef; simpl; split; apply in_or_app; [left; apply in_map, In_R, cpt_in, HcC | right].
+destruct (CA c HcC Nc) as [a [Ica Ha]]; rewrite (area_of_spec a c Ha Ica); apply in_map, Ha.
+Qed.
+
+Lemma H_conn : gconnected VH EH.
+Proof.
+intros v w Hv Hw.
+assert (Obj : forall v, In v VH -> exists x, OIn P L C A x /\ vtx x = v).
+{ clear v w Hv Hw; intros v Hv; unfold VH in Hv; apply in_app_or in Hv; destruct Hv as [Hv | Hv]; apply in_map_iff in Hv;
+    destruct Hv as [r [<- Hr]].
+  - destruct (In_R_inv r Hr) as [p [Hp ->]]; exists (o_point p); split; [exact Hp | reflexivity].
+  - exists (o_area r); split; [exact Hr | reflexivity]. }
+destruct (Obj v Hv) as [x [Hx <-]], (Obj w Hw) as [y [Hy <-]].
+apply connect_H, CN; assumption.
+Qed.
+
 Theorem H_count : length R + length A <= length C.
 Proof.
 assert (CS' := CS); destruct CS' as (PL & LP & LC & CL & CA & AC & O1 & O2 & CC & AA & DP & DL & DC & DA).

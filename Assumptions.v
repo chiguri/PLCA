@@ -16,3 +16,6 @@ Print Assumptions PLCAeq_euler.
 (* 帰納的 PLCA は頂点条件を満たす（2026-12-01 追加）。期待値: Closed *)
 From PLCA Require Import IPLCAvertex.
 Print Assumptions IPLCA_vertex.
+
+(* 頂点条件も PLCA-equivalence で保たれる。期待値: Closed *)
+Print Assumptions PLCAeq_vertex.

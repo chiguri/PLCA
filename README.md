@@ -89,7 +89,7 @@ Area が周の Circuit の左側にあるという埋め込みの約束のもと
 | (B) | Cond ∧ euler ⇒ ∃ I' ≈（組合せ的 Realizability、論文 Thm 5.2） | PLCA2 に途中まで（`wip/`、admit あり、Lemma 5.1 は手証明のみ） |
 | (C) | I ⇒ Emb | 未着手 |
 | (D) | Cond ∧ Emb ⇒ ∃ I' ≈（幾何的分解） | 未着手 |
-| (E) | Emb と euler は ≈ で保たれる | **済**（`PLCAequiv.v`：`PLCAeq_planar`, `PLCAeq_euler`、論文 Lemma 4.1）。頂点条件の保存は未証明 |
+| (E) | Emb と euler は ≈ で保たれる | **済**（`PLCAequiv.v`：`PLCAeq_planar`, `PLCAeq_euler`, `PLCAeq_vertex`、論文 Lemma 4.1） |
 
 - 目標2 の ⇒（euler ⇒ Emb）= (B) + (C) + (E)
 - 目標2 の ⇐（Emb ⇒ euler）= (D) + (A) + (E)

@@ -359,3 +359,60 @@ induction Heq; simpl; rewrite ?length_map; auto.
 - rewrite <- (Permutation_length H), <- (Permutation_length H0),
           <- (Permutation_length H1), <- (Permutation_length H2); auto.
 Qed.
+
+(** ** 頂点条件も PLCA-equivalence で保たれる *)
+
+From PLCA Require Import PLCAvertex.
+From Stdlib Require Import Relations.
+
+Lemma vertex_transfer (P P' : list Point) (L L' : list Line) (C C' : list Circuit) :
+  PLCAvertex P L C ->
+  (forall p, In p P' -> In p P) ->
+  (forall d, LIn d L' -> LIn d L) ->
+  (forall d d', next_around C d d' -> next_around C' d d') ->
+  PLCAvertex P' L' C'.
+Proof.
+intros V HP HL HC p d d' Hp [Hd HdL] [Hd' HdL'].
+apply (crt_mono (next_around C)); [intros x y H; apply rt_step, HC, H |].
+apply (V p); auto; split; auto.
+Qed.
+
+Lemma LIn_perm (d : Line) (L L' : list Line) : Permutation L L' -> LIn d L -> LIn d L'.
+Proof.
+intros Hp H; apply LIn_cases in H; destruct H as [H | H].
+- apply In_LIn, (Permutation_in _ Hp H).
+- apply In_LIn_rev, (Permutation_in _ Hp H).
+Qed.
+
+Lemma next_around_replace (C : list Circuit) (c c' : Circuit) (d d' : Line) :
+  Rot c c' -> next_around C d d' -> next_around (map (replace_circuit c c') C) d d'.
+Proof.
+intros R [c0 [H0 N0]]; exists (replace_circuit c c' c0); split; [now apply in_map |].
+unfold replace_circuit; destruct (eq_listline_dec c c0) as [<- | _]; [exact (cyc_next_Rot _ _ _ _ R N0) | exact N0].
+Qed.
+
+Theorem PLCAeq_vertex :
+  forall P L C A o P' L' C' A' o',
+  PLCAequivalence P L C A o P' L' C' A' o' ->
+  PLCAvertex P L C -> PLCAvertex P' L' C'.
+Proof.
+intros P L C A o P' L' C' A' o' Heq.
+induction Heq as
+  [ P P' L L' C C' A A' o PermP PermL PermC PermA
+  | P L C A o l l' E
+  | P L C A o a a' PermA
+  | P L C A o c c' Hc Hco R
+  | P L C A o o' R
+  | P P' P'' L L' L'' C C' C'' A A' A'' o o' o'' H1 IH1 H2 IH2 ]; intro V.
+- apply (vertex_transfer P P' L L' C C' V).
+  + intros p Hp; exact (Permutation_in _ (Permutation_sym PermP) Hp).
+  + intros d Hd; exact (LIn_perm d L' L (Permutation_sym PermL) Hd).
+  + intros d d' [c0 [H0 N0]]; exists c0; split; [exact (Permutation_in _ PermC H0) | exact N0].
+- apply (vertex_transfer P P (l :: L) (l' :: L) C C V); auto.
+  intros d Hd; unfold LIn in *; simpl in *; destruct Hd as [Hd | Hd]; [left | right; exact Hd].
+  eapply eq_ul_trans; [exact Hd | apply eq_ul_sym; exact E].
+- exact V.
+- apply (vertex_transfer P P L L C _ V); auto. intros d d' N; now apply next_around_replace.
+- apply (vertex_transfer P P L L C _ V); auto. intros d d' N; now apply next_around_replace.
+- auto.
+Qed.

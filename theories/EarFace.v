@@ -363,3 +363,105 @@ apply (gconn_LIn_mono (rem_ul d H')).
 Qed.
 
 End MapEar.
+
+(** ** まとめ：球面の地図と面 h について、h の Line だけでなければ、h に触れない耳がある *)
+
+Lemma LIn_mono (d : Line) (S T : list Line) : (forall x, In x S -> In x T) -> LIn d S -> LIn d T.
+Proof. intros H X; apply LIn_cases in X; destruct X as [X | X]; [apply In_LIn | apply In_LIn_rev]; apply H, X. Qed.
+
+Section Whole.
+
+Variables (P : list Point) (L : list Line) (C : list Circuit).
+Hypothesis M : MapOK P L C.
+Hypothesis Sph : length P + length C = length L + 2.
+Hypothesis TS : two_sided C.
+
+Lemma L_conn : conn_on L.
+Proof.
+intros p q [l [Hl Hp]] [l' [Hl' Hq]].
+apply (mo_conn _ _ _ M); [exact (mo_LP _ _ _ M p l Hl Hp) | exact (mo_LP _ _ _ M q l' Hl' Hq)].
+Qed.
+
+Lemma L_bl : bridgeless_on L.
+Proof.
+intros l Hl.
+destruct (mo_dart _ _ _ M l (In_LIn _ _ Hl)) as [c1 [Hc1 I1]].
+destruct (mo_dart _ _ _ M (reverse l) (LIn_reverse _ _ (In_LIn _ _ Hl))) as [c2 [Hc2 I2]].
+assert (Ne : c1 <> c2) by (intro X; subst c2; exact (TS c1 l Hc1 I1 I2)).
+destruct (in_split _ _ I1) as [A1 [B1 E1]], (in_split _ _ I2) as [A2 [B2 E2]].
+assert (M' := MapEuler.delete_ok P L C c1 c2 l A1 B1 A2 B2 M Hl Hc1 Hc2 Ne E1 E2).
+assert (G := mo_conn _ _ _ M' (fst l) (snd l) (mo_LP _ _ _ M _ l Hl (or_introl eq_refl)) (mo_LP _ _ _ M _ l Hl (or_intror eq_refl))).
+apply (gconn_incl (MapEuler.L' L l)); [| exact G].
+intros x Hx; unfold MapEuler.L' in Hx; apply in_remove in Hx; destruct Hx as [Hx N].
+apply In_rem_ul; split; [exact Hx |]; intro U; apply eq_ul_cases in U; destruct U as [U | U]; [congruence |].
+subst l. assert (X := mo_ulL _ _ _ M _ _ Hx Hl (reverse_ul _ _ eq_refl)).
+apply (mo_noloop _ _ _ M x Hx). rewrite X at 2. reflexivity.
+Qed.
+
+Lemma noloop_L : forall l, In l L -> fst l <> snd l.
+Proof. exact (mo_noloop _ _ _ M). Qed.
+
+Variable h : Circuit.
+Hypothesis Hh : In h C.
+
+Lemma h_L : forall d, In d h -> LIn d L.
+Proof. intros d Hd; exact (mo_CL _ _ _ M h d Hh Hd). Qed.
+
+Lemma h_rest (l : Line) : In l h -> exists X, Rot h (l :: X) /\ X <> [] /\ walk (snd l) X (fst l).
+Proof.
+intro Hl; destruct (in_split _ _ Hl) as [A [B E]].
+assert (R : Rot h (l :: B ++ A)) by (rewrite E; apply split_rot).
+assert (NX : B ++ A <> []).
+{ intro X; assert (Le := mo_len _ _ _ M h Hh); rewrite (Permutation_length (RotPerm _ _ R)), X in Le; simpl in Le; lia. }
+exists (B ++ A); split; [exact R | split; [exact NX |]].
+apply (closed_rest_walk h); [intros u v H; exact (mo_closed _ _ _ M h u v Hh H) | exact R | exact NX].
+Qed.
+
+Lemma h_conn : conn_on h.
+Proof.
+assert (Hall : forall d, In d h -> forall d0, In d0 h -> gconn h (fst d0) (fst d) /\ gconn h (fst d0) (snd d)).
+{ intros d Hd d0 Hd0. destruct (h_rest d0 Hd0) as [X [R [NX W]]].
+  assert (W' : walk (fst d0) (d0 :: X) (fst d0)) by (split; [reflexivity | exact W]).
+  apply (walk_points h (fst d0) (fst d0) (d0 :: X) W'); [intros x Hx; apply In_LIn, (RotIn_r x h _ Hx R) |].
+  exact (RotIn d h _ Hd R). }
+intros p q [l [Hl Hp]] [l' [Hl' Hq]].
+destruct (Hall l Hl l Hl) as [A1 A2], (Hall l' Hl' l Hl) as [B1 B2].
+apply (gconn_trans _ _ (fst l)); [| destruct Hq as [<- | <-]; assumption].
+apply gconn_sym; destruct Hp as [<- | <-]; assumption.
+Qed.
+
+Lemma h_bl : bridgeless_on h.
+Proof.
+intros l Hl; destruct (h_rest l Hl) as [X [R [NX W]]].
+apply gconn_sym, (walk_gconn' _ (snd l) (fst l) X W).
+intros x Hx; apply In_LIn, In_rem_ul; split; [exact (RotIn_r x h (l :: X) (or_intror Hx) R) |].
+assert (ND := Permutation_NoDup (RotPerm _ _ R) (mo_nodupc _ _ _ M h Hh)); apply NoDup_cons_iff in ND.
+intro U; apply eq_ul_cases in U; destruct U as [U | U]; [subst x; exact (proj1 ND Hx) |].
+apply (TS h l Hh Hl); rewrite U, reverse_reverse'; exact (RotIn_r x h (l :: X) (or_intror Hx) R).
+Qed.
+
+Theorem ear_of_map : (exists l, In l L /\ ~ LIn l h) ->
+  exists y z F U W n1 n2,
+    walk y F z /\ F <> [] /\ NoDup (map fst F) /\ ~ In z (tl (map fst F)) /\ (y = z -> 3 <= length F) /\
+    (forall p, In p (tl (map fst F)) -> forall l, In l L -> InPL p l -> LIn l F) /\
+    (forall d, In d F -> LIn d L /\ ~ LIn d h) /\
+    In n1 C /\ In n2 C /\ n1 <> n2 /\ Rot n1 (F ++ U) /\ Rot n2 (reverse_linelist F ++ W) /\ U ++ W <> [] /\
+    (forall d, In d U -> ~ In (reverse d) W) /\
+    MapOK (P' P F) (L' L F) (C' C U W n1 n2) /\
+    length (P' P F) + length (C' C U W n1 n2) = length (L' L F) + 2.
+Proof.
+intro Ex.
+assert (hne : h <> []) by (intro X; assert (Le := mo_len _ _ _ M h Hh); rewrite X in Le; simpl in Le; lia).
+destruct (last_ear L L_conn L_bl noloop_L h h_L hne h_conn h_bl Ex) as [H' [y [z [F [Sub [H'L [Hc' [Hb' [E Cov]]]]]]]]].
+destruct (map_ear P L C M Sph TS H' y z F E Cov H'L Hc' Hb') as [U [W [n1 [n2 R]]]].
+exists y, z, F, U, W, n1, n2.
+split; [exact (e_walk _ _ _ _ _ E) |]. split; [exact (e_ne _ _ _ _ _ E) |].
+split; [exact (e_nd _ _ _ _ _ E) |]. split; [exact (e_z _ _ _ _ _ E) |].
+split; [exact (e_loop _ _ _ _ _ E) |].
+split; [exact (Iout' L H' y z F E Cov) |].
+split; [| exact R].
+intros d Hd; split; [exact (e_G _ _ _ _ _ E d Hd) |].
+intro X; exact (e_H _ _ _ _ _ E d Hd (LIn_mono d h H' Sub X)).
+Qed.
+
+End Whole.

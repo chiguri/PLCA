@@ -13,6 +13,10 @@ From Stdlib Require Import QArith ZArith List.
 From PLCA Require Import PLCAobject PLCAgeometry.
 Import ListNotations.
 
+(** リストの各要素の値の和 *)
+Definition sumZ {X : Type} (f : X -> Z) (l : list X) : Z :=
+  fold_right (fun x z => (f x + z)%Z) 0%Z l.
+
 Section Embedding.
 
 Variable P : list Point.
@@ -34,12 +38,12 @@ Definition on_drawing (q : QP) : Prop := exists l : Line, In l L /\ on_line q l.
 
 (** Circuit の巻き数。Circuit は有向辺の列 = 有向閉折れ線。 *)
 Definition wind (c : Circuit) (q : QP) : Z :=
-  fold_right (fun l z => (wind_edge q (src l) (dst l) + z)%Z) 0%Z c.
+  sumZ (fun l => wind_edge q (src l) (dst l)) c.
 
 (** Area の巻き数：それを囲む全 Circuit の巻き数の和。
     Area の内部で 1、穴の中と外側で 0 になるのが期待される形。 *)
 Definition area_wind (a : Area) (q : QP) : Z :=
-  fold_right (fun c z => (wind c q + z)%Z) 0%Z a.
+  sumZ (fun c => wind c q) a.
 
 (** Area a の領域：図形の上になく、巻き数が 1 の点 *)
 Definition in_area (a : Area) (q : QP) : Prop :=

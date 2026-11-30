@@ -1,0 +1,14 @@
+(** 平面性定理 (論文 Theorem 5.1) が依存する公理の確認用。
+    rocq c -Q theories PLCA Assumptions.v *)
+From PLCA Require Import PLCAplanar IPLCAplanarity.
+
+(* 期待値: Closed under the global context *)
+Print Assumptions IPLCA_satisfies_planarity_condition.
+
+(* 期待値: Closed under the global context（目標2を仮定として受け取る形にしたため） *)
+Print Assumptions IPLCA_is_planar.
+
+(* 論文 Lemma 4.1：平面性（埋め込みの存在）と euler は PLCA-equivalence で保たれる。期待値: Closed *)
+From PLCA Require Import PLCAequiv.
+Print Assumptions PLCAeq_planar.
+Print Assumptions PLCAeq_euler.

@@ -22,3 +22,6 @@ theories/IPLCAconnect_add_outpath.v
 theories/IPLCAconnected.v
 theories/IPLCAeuler.v
 theories/IPLCAplanarity.v
+theories/ReplaceCircuit.v
+theories/PLCAconnectpath.v
+theories/PLCAequiv.v

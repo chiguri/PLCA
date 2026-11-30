@@ -32,7 +32,7 @@ PLCA2（Coq 8.4pl6 向け、最終コミット 859b682 / 2016-08-03）を Rocq 9
 - `PLCAgeometry.v` の補題：`on_seg_param` / `param_on_seg`（線分上の点 ⇔ a + t(b−a), t∈[0,1]）、`convex_pos` など。
 
 `PLCAequiv.v`：PLCA-equivalence の定義（PLCA2 の PLCAequivalence.v から定義部分だけ取り出したもの）と、埋め込み・euler がそれで保たれることの証明。
-`ReplaceCircuit.v`・`PLCAconnectpath.v` は機械変換のまま通ったので `wip/` から `theories/` へ移した。
+`ReplaceCircuit.v`・`PLCAconnectpath.v` は機械変換のまま通ったので `theories/` へ移した（`wip/` からは削除）。
 
 目標2は `PLCA_is_planar_statement`（PLCAplanar.v）として命題の形で置き、公理にはしていない。
 `IPLCA_is_planar` はこの命題を仮定として受け取る形に変えた。
@@ -68,7 +68,7 @@ PLCA2（Coq 8.4pl6 向け、最終コミット 859b682 / 2016-08-03）を Rocq 9
 
 ## 未移植（`wip/`）
 
-Realizability（Theorem 5.2）や MergeArea 関連の 13 ファイル。機械変換だけでは通っていない。
+Realizability（Theorem 5.2）や MergeArea 関連の 11 ファイル。機械変換だけでは通っていない（`PLCAequivalence.v` の同値関係の定義部分は `theories/PLCAequiv.v` に取り出し済み）。
 元から PLCA2 時点で `admit` / `Admitted` が残っているもの：
 
 | ファイル | 残っている穴 |

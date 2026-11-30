@@ -55,3 +55,7 @@ Print Assumptions ear_of_map.
 (* 球面で two_sided な地図と面 c0：c0 でない側をもつ耳があるか、単純閉路（面は g とその逆の 2 つ）。期待値: Closed *)
 From PLCA Require Import Removable.
 Print Assumptions map_cases.
+
+(* B の段階 3 のまとめ：条件と euler を満たす PLCA の最も深い成分に、外せる部分（耳か単純閉路）がある。期待値: Closed *)
+From PLCA Require Import Stage3.
+Print Assumptions stage3.

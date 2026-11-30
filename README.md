@@ -101,6 +101,21 @@ Area が周の Circuit の左側にあるという埋め込みの約束のもと
 - (D)：多角形版の Jordan 曲線定理（巻き数で内外が決まり、内外はそれぞれ連結）と、「2 つの異なる Area にはさまれた Line を取り除くと、その 2 つの領域がつながって 1 つの Area になる」補題が中心。帰納法で `single_loop` まで分解する。
 - 着手順の提案：~~図6の三角形で `PLCAembedding` を完全に証明~~（済）→ ~~(E)~~（済）→ 多角形の基本補題 → (D) → (C) → (B)。
 
+## B（組合せ的 Realizability）の分析（2026-12-01）
+
+頂点条件込みの条件で B は数学的には成り立つ見込み。手証明の筋：
+
+1. **球面と木**：頂点条件のもとでは「点と Line でつながった成分」＝「Circuit を面とする組合せ地図の連結成分」。
+   各成分の χ = V − E + F は 2 以下（連結な地図の一般論）。これと connected から、
+   euler ⇔「各成分の χ = 2（球面）」かつ「成分と Area（と外側）を Circuit で結んだグラフ H が木」。
+2. **外せる部分の存在（論文 Lemma 5.1 の置き換え）**：H を外側を根とする木とみて、最も深い成分 K を取る。K の内側の面の Area はどれも穴のない 1 Circuit の Area。
+   - K が単純閉路なら、K ごと外す（add_loop の逆）。
+   - そうでなければ、K の外周（閉じた trail）から始めた耳分解の「最後の耳」E を外す。E の両側は K の内側の面（どちらも outermost でない）で、K − E は橋をもたないので、両側の Circuit は E だけを共有し、つなぐと trail になる（add_inline / add_inpath の逆）。
+3. 外した式が条件をすべて満たすこと、足し戻すと元と同値になること（簿記的だが量が多い）。
+4. 同値の特徴づけ（論文 Lemma 4.2）。PLCA2 の `PLCAequivalence.v`・`PLCAequivalenceIso.v` にあるが、Rocq 9 では自動生成の変数名の違いで多数壊れている。
+
+形式化で足りないのは 1 と 2 の土台：組合せ地図（向きつき Line、Circuit による「次」、点のまわりの回転）について、オイラー標数 χ ≤ 2、橋と面の関係、耳分解の存在。リスト上で一から作るか、math-comp の fourcolor（hypermap の genus・Euler・Jordan の形式化がある）を使うかの選択が必要。
+
 ## 未移植（`wip/`）
 
 Realizability（Theorem 5.2）や MergeArea 関連の 11 ファイル。機械変換だけでは通っていない（`PLCAequivalence.v` の同値関係の定義部分は `theories/PLCAequiv.v` に取り出し済み）。

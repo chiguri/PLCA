@@ -41,3 +41,8 @@ Print Assumptions same_face_bridge.
 (* グラフの耳分解：連結で橋のない G と H ⊆ G に対し、最後の耳がある。期待値: Closed *)
 From PLCA Require Import Ear.
 Print Assumptions last_ear.
+
+(* 耳を外した地図は MapOK を満たし、χ は変わらない。期待値: Closed *)
+From PLCA Require Import EarDelete.
+Print Assumptions ear_delete_ok.
+Print Assumptions ear_delete_sphere.

@@ -172,13 +172,13 @@ H ⊆ G も連結で橋がなく空でなく、H にない G の Line がある�
 - `ear_ul_distinct`：耳の Line は向きを無視しても互いに異なる。`ext_conn`・`ext_bl`：H に耳を足しても連結で橋がない。
 - `last_ear`：H の外の G の Line の数についての帰納法。
 
-**手順 3 途中（2026-12-01 02:25、`EarDelete.v`）：** 耳を外した地図。仮定は、n1 = F ++ U、n2 = (reverse_linelist F) ++ W（回転を除いて）、
+**手順 3 の地図の部分 済（2026-12-01 04:05、`EarDelete.v`、公理なし）：** `ear_delete_ok`（新しい地図が `MapOK`）、`ear_delete_sphere`（|P| + |C| = |L| + 2 が保たれる。耳の Line が向きを無視しても互いに異なることを仮定に使う）。
+以下は設計時の記述（02:25）： 耳を外した地図。仮定は、n1 = F ++ U、n2 = (reverse_linelist F) ++ W（回転を除いて）、
 F の途中の点に触れる Line は F のものだけ、U ++ W ≠ []、外した後のグラフが連結。新しい地図は
 P' = P から途中の点を除く、L' = L から F の Line を除く、C' = (U ++ W) :: (C から n1, n2 を除く)。
 済：U・W の両端（U が空なら y = z など）、|U ++ W| ≥ 2、頂点のまわりの関係の移し替え（外す向きつき Line のうち途中の点以外から出るのは f1 と reverse fm だけで、
 それぞれ「出口」ex1・ex2 へ飛ばす、`reach_transfer`）。
-残り：`MapOK P' L' C'` の各項目（Delete・split_ok と同じ形）、長さの計算（χ が変わらない）、
-F が n1・n2 で連続すること（途中の点の次数 2 と、各 Circuit が l と reverse l を両方含まないことから）、
+残り：F が n1・n2 で連続すること（途中の点の次数 2 と、各 Circuit が l と reverse l を両方含まないことから）、
 n1 と n2 が F 以外を共有しないこと（`same_face_bridge` と H' に橋がないことから）。
 
 当初足りなかった土台：組合せ地図（向きつき Line、Circuit による「次」、点のまわりの回転）について、オイラー標数 χ ≤ 2、橋と面の関係、耳分解の存在。リスト上で一から作るか、math-comp の fourcolor（hypermap の genus・Euler・Jordan の形式化がある）を使うかの選択が必要。

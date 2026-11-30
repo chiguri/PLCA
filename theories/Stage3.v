@@ -43,7 +43,8 @@ Theorem stage3 : exists r c0,
   In r (R P L) /\ In c0 (Cr P L C r) /\ ~ sole A c0 /\
   (forall c, In c (Cr P L C r) -> c <> c0 -> sole A c) /\
   (In o (Cr P L C r) -> c0 = o) /\
-  ((exists y z F U W n1 n2, ear_data (Pr P L r) (Lr P L r) (Cr P L C r) y z F U W n1 n2 /\ (n1 <> c0 \/ n2 <> c0)) \/
+  ((exists y z F U W n1 n2, ear_data (Pr P L r) (Lr P L r) (Cr P L C r) y z F U W n1 n2 /\
+      ((n1 <> c0 /\ n2 <> c0) \/ (n1 = c0 /\ W = []) \/ (n2 = c0 /\ U = []))) \/
    (exists g, In g (Cr P L C r) /\ g <> c0 /\ (forall c, In c (Cr P L C r) -> c = c0 \/ c = g) /\
       NoDup (map fst g) /\ Rot c0 (reverse_linelist g) /\ (forall l, In l (Lr P L r) -> LIn l g) /\
       length (Pr P L r) = length (Lr P L r))).

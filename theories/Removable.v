@@ -184,7 +184,8 @@ split; intro E.
 Qed.
 
 Theorem map_cases (c0 : Circuit) : In c0 C ->
-  (exists y z F U W n1 n2, ear_data y z F U W n1 n2 /\ (n1 <> c0 \/ n2 <> c0)) \/
+  (exists y z F U W n1 n2, ear_data y z F U W n1 n2 /\
+     ((n1 <> c0 /\ n2 <> c0) \/ (n1 = c0 /\ W = []) \/ (n2 = c0 /\ U = []))) \/
   (exists g, In g C /\ g <> c0 /\ (forall c, In c C -> c = c0 \/ c = g) /\ NoDup (map fst g) /\
      Rot c0 (reverse_linelist g) /\ (forall l, In l L -> LIn l g) /\ length P = length L).
 Proof.
@@ -192,7 +193,7 @@ intro Hc0.
 destruct (Exists_dec (fun l => ~ LIn l c0) L (fun l => match LIn_dec l c0 with left Y => right (fun N => N Y) | right N => left N end)) as [Y | N0].
 - left; apply Exists_exists in Y.
   destruct (ear_from c0 Hc0 Y) as [y [z [F [U [W [n1 [n2 [D [N1 N2]]]]]]]]].
-  exists y, z, F, U, W, n1, n2; split; [exact D | left; exact N1].
+  exists y, z, F, U, W, n1, n2; split; [exact D | left; split; assumption].
 - assert (Cov0 : forall l, In l L -> LIn l c0).
   { intros l Hl; destruct (LIn_dec l c0) as [X | X]; [exact X |]; exfalso; apply N0, Exists_exists; exists l; tauto. }
   destruct (list_case c0) as [E0 | [d [X E0]]]; [exfalso; assert (Le := mo_len _ _ _ M _ Hc0); rewrite E0 in Le; simpl in Le; lia |].
@@ -203,8 +204,30 @@ destruct (Exists_dec (fun l => ~ LIn l c0) L (fun l => match LIn_dec l c0 with l
   + left; apply Exists_exists in Y.
     destruct (ear_from g Hg Y) as [y [z [F [U [W [n1 [n2 [D [Ng1 Ng2]]]]]]]]].
     exists y, z, F, U, W, n1, n2; split; [exact D |].
-    destruct (list_eq_dec eq_dline_dec n1 c0) as [E1 | E1]; [right | left; exact E1].
-    intro E2; apply (ed_ne12 _ _ _ _ _ _ _ D); congruence.
+    assert (ND1 := Permutation_NoDup (RotPerm _ _ (ed_R1 _ _ _ _ _ _ _ D)) (mo_nodupc _ _ _ M _ (ed_n1 _ _ _ _ _ _ _ D))).
+    assert (ND2 := Permutation_NoDup (RotPerm _ _ (ed_R2 _ _ _ _ _ _ _ D)) (mo_nodupc _ _ _ M _ (ed_n2 _ _ _ _ _ _ _ D))).
+    assert (In1 : forall x, In x n1 <-> In x (F ++ U)) by (intro x; split; intro H;
+      [apply (Permutation_in _ (RotPerm _ _ (ed_R1 _ _ _ _ _ _ _ D)) H) | apply (RotIn_r _ _ _ H (ed_R1 _ _ _ _ _ _ _ D))]).
+    assert (In2 : forall x, In x n2 <-> In x (reverse_linelist F ++ W)) by (intro x; split; intro H;
+      [apply (Permutation_in _ (RotPerm _ _ (ed_R2 _ _ _ _ _ _ _ D)) H) | apply (RotIn_r _ _ _ H (ed_R2 _ _ _ _ _ _ _ D))]).
+    assert (Ne12 := ed_ne12 _ _ _ _ _ _ _ D).
+    destruct (list_eq_dec eq_dline_dec n1 c0) as [E1 | E1]; [right; left | destruct (list_eq_dec eq_dline_dec n2 c0) as [E2 | E2]; [right; right | left; split; assumption]].
+    * split; [exact E1 |]. destruct (list_case W) as [EW | [d1 [W' EW]]]; [exact EW | exfalso].
+      assert (Hd1 : In d1 W) by (rewrite EW; now left).
+      assert (dn2 : In d1 n2) by (apply In2, in_or_app; now right).
+      destruct (LIn_cases _ _ (LIn_mono_any d1 L c0 (mo_CL _ _ _ M _ d1 (ed_n2 _ _ _ _ _ _ _ D) dn2) Cov0)) as [X' | X'].
+      -- apply Ne12, (mo_uniq _ _ _ M n1 n2 d1 (ed_n1 _ _ _ _ _ _ _ D) (ed_n2 _ _ _ _ _ _ _ D)); [rewrite E1; exact X' | exact dn2].
+      -- rewrite <- E1 in X'; apply In1, in_app_or in X'; destruct X' as [X' | X'].
+         ++ apply (nodup_app_disj _ _ ND2 d1); [apply in_rll, X' | exact Hd1].
+         ++ apply (ed_share _ _ _ _ _ _ _ D _ X'); rewrite reverse_reverse'; exact Hd1.
+    * split; [exact E2 |]. destruct (list_case U) as [EU | [d1 [U' EU]]]; [exact EU | exfalso].
+      assert (Hd1 : In d1 U) by (rewrite EU; now left).
+      assert (dn1 : In d1 n1) by (apply In1, in_or_app; now right).
+      destruct (LIn_cases _ _ (LIn_mono_any d1 L c0 (mo_CL _ _ _ M _ d1 (ed_n1 _ _ _ _ _ _ _ D) dn1) Cov0)) as [X' | X'].
+      -- apply Ne12, (mo_uniq _ _ _ M n1 n2 d1 (ed_n1 _ _ _ _ _ _ _ D) (ed_n2 _ _ _ _ _ _ _ D)); [exact dn1 | rewrite E2; exact X'].
+      -- rewrite <- E2 in X'; apply In2, in_app_or in X'; destruct X' as [X' | X'].
+         ++ assert (X2 := proj1 (in_rll F (reverse d1)) X'); rewrite reverse_reverse' in X2. exact (nodup_app_disj _ _ ND1 d1 X2 Hd1).
+         ++ exact (ed_share _ _ _ _ _ _ _ D d1 Hd1 X').
   + assert (Covg : forall l, In l L -> LIn l g).
     { intros l Hl; destruct (LIn_dec l g) as [X' | X']; [exact X' |]; exfalso; apply N1, Exists_exists; exists l; tauto. }
     right; exists g; split; [exact Hg |]; split; [intro E; apply Ne; symmetry; exact E |].

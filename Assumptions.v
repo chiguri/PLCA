@@ -12,3 +12,7 @@ Print Assumptions IPLCA_is_planar.
 From PLCA Require Import PLCAequiv.
 Print Assumptions PLCAeq_planar.
 Print Assumptions PLCAeq_euler.
+
+(* 帰納的 PLCA は頂点条件を満たす（2026-12-01 追加）。期待値: Closed *)
+From PLCA Require Import IPLCAvertex.
+Print Assumptions IPLCA_vertex.

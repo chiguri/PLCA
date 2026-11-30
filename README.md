@@ -42,23 +42,46 @@ PLCA2（Coq 8.4pl6 向け、最終コミット 859b682 / 2016-08-03）を Rocq 9
 ### 平面性条件（論文 Theorem 5.1）
 
 - `theories/` の PLCA2 由来ファイルは Rocq 9.0.0 + Stdlib 9.0.0 でコンパイル成功。
-- `IPLCA_satisfies_planarity_condition`（帰納的 PLCA は constraints / consistency / connected / euler を満たす）は公理・admit なし。
+- `IPLCA_satisfies_planarity_condition`（帰納的 PLCA は constraints / consistency / vertex / connected / euler を満たす）は公理・admit なし。頂点条件の部分は 2026-12-01 に追加。
 
-## 反例：平面性条件だけでは平面にならない（2026-12-01）
+## 頂点条件の追加（2026-12-01）
+
+### きっかけになった反例
 
 `tests/TwoSquares.v`。2 つの正方形 Q1 = u-a-v-b と Q2 = u-c-v-d が、向かい合う 2 点 u, v だけを共有する。
 Circuit は各正方形を一周するもの（両向き）だけにし、o = Q1r、A = [[Q1]; [Q2]; [Q2r]] とする。
 
-- `two_squares_planarity_condition`：constraints・consistency・connected・euler（6 − 8 − 4 + 2·3 = 0）をすべて満たす。
+- `two_squares_old_conditions`：constraints・consistency・connected・euler（6 − 8 − 4 + 2·3 = 0）をすべて満たす。
 - `two_squares_not_planar`：埋め込みは存在しない。Q2 の点 c は outermost の内側にあるので、Area [Q1] の巻き数が 1 になり、「Area の中に他の Point がない」に反する。
-- `planarity_condition_not_sufficient`、`PLCA_is_planar_statement_fails`：したがって目標2（条件のもとで euler ⇔ 平面）は、今の条件のままでは偽。
-- いずれも公理なし（Closed under the global context）。
+- `old_conditions_not_sufficient`：したがって、頂点条件なしの条件では「euler ⇒ 平面」は成り立たない。
+- `two_squares_not_vertex`：この例は頂点条件を満たさない。
+- いずれも公理なし。
 
-原因：各 Point のまわりで Circuit がどうつながるかを、条件が何も縛っていない。u には 4 本の Line が出ているが、Circuit をたどると (u,a)→(u,b) と (u,c)→(u,d) の 2 組に分かれ、平面の点のまわりのように 1 周にならない。いわば 2 つの球面を 2 点でくっつけた形で、euler の数え方ではこのずれが打ち消されてしまう。
+原因は、各 Point のまわりで Circuit がどうつながるかを、どの条件も縛っていなかったこと。u には 4 本の Line が出ているが、Circuit をたどると (u,a)→(u,b) と (u,c)→(u,d) の 2 組に分かれ、平面の点のまわりのように 1 周にならない。いわば 2 つの球面を 2 点でくっつけた形で、euler の数え方ではこのずれが打ち消されてしまう。
+
+### 頂点条件（`PLCAvertex.v`）
+
+各 Point p について：
+1. p から出る Line (p,q0) をどれか 1 つ取る。
+2. (q0,p) を含む Circuit で、その直後に続く Line (p,q1) に移る（向きつきの Line はちょうど 1 つの Circuit に 1 回だけ現れるので、これは 1 本に決まる）。
+3. これを繰り返すと、p から出る Line がすべて現れる。
+
+Area が周の Circuit の左側にあるという埋め込みの約束のもとでは、p のまわりを時計回りにたどることにあたる。
+`PLCAplanarity_condition` と `PLCA_is_planar_statement`（目標2）に、この条件を加えた。
+
+### 帰納的 PLCA は頂点条件を満たす（`IPLCAvertex.v`）
+
+`IPLCA_vertex`：論文 Theorem 5.1 の拡張分。公理なし。`IPLCA_satisfies_planarity_condition` は頂点条件込みで成り立つ。
+
+- `PLCAvertex.v` の抽象定理
+  - `ear_step` / `ear_reach`：Circuit u ++ w を、新しい道 F で u ++ rev F と F ++ w に分けても、古い next_around の 1 歩は新しい数歩で置き換えられる。
+  - `ear_vertex`：耳 F を足しても頂点条件は保たれる（`add_inline` は F が 1 本、`add_inpath` は途中に新しい点がある場合）。
+  - `cycle_local`：単純閉路の各点で、出る Line は前後の 2 本だけで、互いに 1 歩で移れる（`single_loop`・`add_loop`）。
+- `IPLCAvertex.v`：4 つの構成子をこれらに当てはめる。
 
 ## 目標2・3 の進め方（案）
 
-記号：Cond = constraints ∧ consistency ∧ connected、Emb = 埋め込みが存在（PLCAplanar）、I = 帰納的構築、≈ = PLCA-equivalence。
+記号：Cond = constraints ∧ consistency ∧ vertex ∧ connected、Emb = 埋め込みが存在（PLCAplanar）、I = 帰納的構築、≈ = PLCA-equivalence。
 
 | | 内容 | 状態 |
 |---|---|---|
@@ -66,7 +89,7 @@ Circuit は各正方形を一周するもの（両向き）だけにし、o = Q1
 | (B) | Cond ∧ euler ⇒ ∃ I' ≈（組合せ的 Realizability、論文 Thm 5.2） | PLCA2 に途中まで（`wip/`、admit あり、Lemma 5.1 は手証明のみ） |
 | (C) | I ⇒ Emb | 未着手 |
 | (D) | Cond ∧ Emb ⇒ ∃ I' ≈（幾何的分解） | 未着手 |
-| (E) | Emb と euler は ≈ で保たれる | **済**（`PLCAequiv.v`：`PLCAeq_planar`, `PLCAeq_euler`、論文 Lemma 4.1） |
+| (E) | Emb と euler は ≈ で保たれる | **済**（`PLCAequiv.v`：`PLCAeq_planar`, `PLCAeq_euler`、論文 Lemma 4.1）。頂点条件の保存は未証明 |
 
 - 目標2 の ⇒（euler ⇒ Emb）= (B) + (C) + (E)
 - 目標2 の ⇐（Emb ⇒ euler）= (D) + (A) + (E)

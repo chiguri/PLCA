@@ -1,7 +1,7 @@
 From PLCA Require Import Compat84.
 From Stdlib Require Import List Arith.
 From PLCA Require Import EqIn SetRemove PLCAobject.
-From PLCA Require Import PLCAconstraints PLCAconsistency PLCAembedding.
+From PLCA Require Import PLCAconstraints PLCAconsistency PLCAembedding PLCAvertex.
 
 
 Section PLCAplanar.
@@ -55,18 +55,23 @@ Definition PLCAeuler : Prop := length P + 2 * length A = length L + length C.
 (* 「平面である」(PLCAplanar) は PLCAembedding.v で埋め込みの存在として具体的に定義した。
    以前の Parameter PLCAplanar / Axiom PLCA_is_planar は削除。 *)
 
+(* 平面性条件。頂点条件 PLCAvertex（PLCAvertex.v）は 2026-12-01 に追加した。
+   これがないと、2 つの正方形が 2 点だけを共有する式（tests/TwoSquares.v）のように、
+   残りの条件をすべて満たすのに平面に描けない式がある。 *)
 Definition PLCAplanarity_condition :=
  PLCAconstraints L C A outermost
  /\ PLCAconsistency P L C A outermost
+ /\ PLCAvertex P L C
  /\ PLCAconnected
  /\ PLCAeuler.
 
 
-(* 目標2：constraints, consistency, connected のもとで、euler ⇔ 埋め込みが存在する。
+(* 目標2：constraints, consistency, vertex, connected のもとで、euler ⇔ 埋め込みが存在する。
    まだ証明していないので、公理ではなく命題として置いておく。 *)
 Definition PLCA_is_planar_statement : Prop :=
    PLCAconstraints L C A outermost
     -> PLCAconsistency P L C A outermost
+    -> PLCAvertex P L C
     -> PLCAconnected
     -> (PLCAeuler <-> PLCAplanar P L C A outermost).
 
@@ -131,4 +136,4 @@ Ltac extractPLCAspec x :=
   ((try unfold PLCAplanarity_condition in x);
    destruct x as [[?LT [?CT [?AT ?OT]]]
                   [[?PL [?LP [?LC [?CL [?CA [?AC [?O1 [?O2 [?CC [?AA [?DP [?DL [?DC ?DA]]]]]]]]]]]]]
-                  [?PLCAcon ?PLCAe]]]).
+                  [?PLCAv [?PLCAcon ?PLCAe]]]]).

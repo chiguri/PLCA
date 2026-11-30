@@ -1,7 +1,7 @@
 From PLCA Require Import Compat84.
 From Stdlib Require Import List.
 From PLCA Require Import PLCAobject InductivePLCA PLCAconsistency PLCAconstraints PLCAembedding PLCAplanar.
-From PLCA Require Import IPLCAconsistency IPLCAconnected IPLCAeuler.
+From PLCA Require Import IPLCAconsistency IPLCAconnected IPLCAeuler IPLCAvertex.
 
 
 
@@ -15,6 +15,8 @@ exact (@InductivePLCAconstraints P L C A o I).
 split.
 exact (@InductivePLCAconsistency P L C A o I).
 split.
+exact (IPLCA_vertex P L C A o I).
+split.
 exact (IPLCA_is_satisfied_PLCAconnected P L C A o I).
 exact (IPLCA_is_satisfied_PLCAeuler P L C A o I).
 Qed.
@@ -26,6 +28,6 @@ forall(P : list Point)(L : list Line)(C : list Circuit)(A : list Area)(o : Circu
  I P L C A o -> PLCAplanar P L C A o.
 Proof.
 intros P L C A o Hst I.
-destruct (IPLCA_satisfies_planarity_condition P L C A o I) as [Hc [Hs [Hn He]]].
-now apply (Hst Hc Hs Hn).
+destruct (IPLCA_satisfies_planarity_condition P L C A o I) as [Hc [Hs [Hv [Hn He]]]].
+now apply (Hst Hc Hs Hv Hn).
 Qed.

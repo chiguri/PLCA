@@ -1,4 +1,4 @@
-(** * 平面性条件を満たすのに平面に描けない PLCA 式
+(** * 頂点条件の必要性を示す例：頂点条件以外は満たすのに平面に描けない PLCA 式
 
     2 つの正方形 Q1 = u-a-v-b, Q2 = u-c-v-d が、向かい合う 2 点 u, v だけを共有する。
     Circuit は各正方形を一周するもの（両向き）だけにする。
@@ -7,7 +7,12 @@
     |P| = 6, |L| = 8, |C| = 4, |A| = 3 なので 6 - 8 - 4 + 2*3 = 0。
 
     実際に平面に描くと、u と v を 4 本の長さ 2 の道で結んだ図になり、
-    面の境界は Q1 と Q2 の辺が混ざった 4 角形になる。Q1・Q2 そのものは面の境界にならない。 *)
+    面の境界は Q1 と Q2 の辺が混ざった 4 角形になる。Q1・Q2 そのものは面の境界にならない。
+
+    - two_squares_old_conditions：constraints・consistency・connected・euler は満たす
+    - two_squares_not_planar：埋め込みはない
+    - two_squares_not_vertex：頂点条件（PLCAvertex.v）は満たさない
+    この例をきっかけに、2026-12-01 に頂点条件を平面性条件へ追加した。 *)
 
 From Stdlib Require Import List Arith Permutation Lia.
 From PLCA Require Import EqIn Rotate SetRemove PLCAobject PLCAtrail PLCApath
@@ -186,13 +191,13 @@ Qed.
 Lemma x_euler : PLCAeuler xP xL xC xA.
 Proof. reflexivity. Qed.
 
-Theorem two_squares_planarity_condition : PLCAplanarity_condition xP xL xC xA xo.
-Proof.
-unfold PLCAplanarity_condition.
-split; [exact x_constraints | split; [exact x_consistency | split; [exact x_connected | exact x_euler]]].
-Qed.
+(** 頂点条件以外の条件（2026-11-30 時点の平面性条件）はすべて満たす *)
+Theorem two_squares_old_conditions :
+  PLCAconstraints xL xC xA xo /\ PLCAconsistency xP xL xC xA xo /\
+  PLCAconnected xP xL xC xA /\ PLCAeuler xP xL xC xA.
+Proof. split; [exact x_constraints | split; [exact x_consistency | split; [exact x_connected | exact x_euler]]]. Qed.
 
-Print Assumptions two_squares_planarity_condition.
+Print Assumptions two_squares_old_conditions.
 
 (** ** 平面に描けないこと *)
 
@@ -247,19 +252,78 @@ unfold xo in Wo; rewrite Q1r_is_reverse, wind_reverse in Wo.
 lia.
 Qed.
 
-(** したがって「平面性条件 ⇒ 平面」は成り立たない *)
-Theorem planarity_condition_not_sufficient :
-  exists P L C A o, PLCAplanarity_condition P L C A o /\ ~ PLCAplanar P L C A o.
+(** したがって、頂点条件なしの平面性条件だけでは平面にならない *)
+Theorem old_conditions_not_sufficient :
+  exists P L C A o,
+    PLCAconstraints L C A o /\ PLCAconsistency P L C A o /\
+    PLCAconnected P L C A /\ PLCAeuler P L C A /\ ~ PLCAplanar P L C A o.
 Proof.
-exists xP, xL, xC, xA, xo; split; [exact two_squares_planarity_condition | exact two_squares_not_planar].
+exists xP, xL, xC, xA, xo.
+destruct two_squares_old_conditions as [H1 [H2 [H3 H4]]].
+split; [exact H1 | split; [exact H2 | split; [exact H3 | split; [exact H4 | exact two_squares_not_planar]]]].
 Qed.
 
-Theorem PLCA_is_planar_statement_fails : ~ PLCA_is_planar_statement xP xL xC xA xo.
+(** ** 頂点条件を満たさないこと
+
+    u (= 0) から出る Line は (0,1), (0,3), (0,4), (0,5) の 4 本だが、
+    next_around でたどると (0,1) → (0,3) → (0,1) と戻り、(0,4) には届かない。 *)
+
+From PLCA Require Import PLCAvertex.
+From Stdlib Require Import Relations Bool.
+Local Open Scope nat_scope.
+
+Definition line_eqb (a b : Line) : bool := Nat.eqb (fst a) (fst b) && Nat.eqb (snd a) (snd b).
+
+Lemma line_eqb_eq (a b : Line) : line_eqb a b = true <-> a = b.
 Proof.
-intro H. apply two_squares_not_planar.
-destruct two_squares_planarity_condition as [Hc [Hs [Hn He]]].
-exact (proj1 (H Hc Hs Hn) He).
+destruct a as [a1 a2], b as [b1 b2]; unfold line_eqb; simpl.
+rewrite andb_true_iff, !Nat.eqb_eq; split; [intros [-> ->]; reflexivity | intro E; injection E; auto].
 Qed.
 
-Print Assumptions planarity_condition_not_sufficient.
-Print Assumptions PLCA_is_planar_statement_fails.
+(** 列の中で x の直後に来る Line をすべて集める（巡回を含む） *)
+Fixpoint adj_nexts (l : list Line) (x : Line) : list Line :=
+  match l with
+  | a :: ((b :: _) as r) => (if line_eqb a x then [b] else []) ++ adj_nexts r x
+  | _ => []
+  end.
+
+Definition nexts (c : list Line) (x : Line) : list Line :=
+  adj_nexts c x ++ match c with [] => [] | h :: _ => if line_eqb (last c h) x then [h] else [] end.
+
+Lemma adj_nexts_sound (l1 l2 : list Line) (x y : Line) : In y (adj_nexts (l1 ++ x :: y :: l2) x).
+Proof.
+induction l1 as [| a l1 IH].
+- simpl. assert (E : line_eqb x x = true) by (apply line_eqb_eq; reflexivity). rewrite E; left; reflexivity.
+- destruct l1 as [| b l1]; simpl in *; apply in_or_app; right; exact IH.
+Qed.
+
+Lemma nexts_sound (c : list Line) (x y : Line) : cyc_next c x y -> In y (nexts c x).
+Proof.
+intros [[l1 [l2 ->]] | [l ->]]; unfold nexts; apply in_or_app.
+- left; apply adj_nexts_sound.
+- right. change (last (y :: l ++ [x]) y) with (last ((y :: l) ++ [x]) y).
+  rewrite last_last. assert (E : line_eqb x x = true) by (apply line_eqb_eq; reflexivity).
+  rewrite E; left; reflexivity.
+Qed.
+
+Lemma next_around_S (d d' : Line) :
+  next_around xC d d' -> d = (0,1) \/ d = (0,3) -> d' = (0,1) \/ d' = (0,3).
+Proof.
+intros [c [Hc Hn]] Hd; apply nexts_sound in Hn.
+destruct Hd as [-> | ->]; in_cases Hc; vm_compute in Hn; intuition congruence.
+Qed.
+
+Theorem two_squares_not_vertex : ~ PLCAvertex xP xL xC.
+Proof.
+intro H.
+assert (R : clos_refl_trans Line (next_around xC) (0,1) (0,4)).
+{ apply (H 0); [cbn; tauto | split; [reflexivity | ] | split; [reflexivity | ]];
+    unfold LIn; cbn [EqIn]; repeat first [ left; apply ul_refl | right ]. }
+assert (Inv : forall d d', clos_refl_trans Line (next_around xC) d d' ->
+                d = (0,1) \/ d = (0,3) -> d' = (0,1) \/ d' = (0,3)).
+{ induction 1 as [d d' Hs | d | d1 d2 d3 _ IH1 _ IH2]; intro Hd; auto. now apply (next_around_S d). }
+destruct (Inv _ _ R (or_introl eq_refl)) as [E | E]; discriminate.
+Qed.
+
+Print Assumptions old_conditions_not_sufficient.
+Print Assumptions two_squares_not_vertex.

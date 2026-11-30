@@ -116,6 +116,21 @@ Area が周の Circuit の左側にあるという埋め込みの約束のもと
 
 **進捗：** 1 の土台として `Graph.v`（連結なグラフでは 辺 ≥ 点 − 1）と `MapEuler.v`（`map_euler`：頂点条件をもつ連結な地図で |P| + |C| ≤ |L| + 2、両側が別の Circuit である Line を外す帰納法）を証明済み（公理なし）。
 
+**段階 2 済（2026-12-01 02:10、`Components.v`、公理なし）：**
+- `Graph.v` を等号が決定可能な任意の型 V に一般化し、到達可能性の決定手続き `gconn_dec` を追加。BFS ではなく「辺 (a,b) を足したグラフで p から q へ行ける ⇔ 元のグラフで行けるか、a か b を経由して行ける」（`gconn_cons_iff`）を使った辺の数の帰納法なので、燃料は不要。
+- 成分は代表元 `rep p`（P の中で p と Line でつながる最初の Point）で表す。成分 r の Point・Line・Circuit は `Pr r`・`Lr r`・`Cr r`（Circuit は先頭の点 `cpt c` の代表元で分類）。成分の代表元の列は `R = nodup (map rep P)`。
+- `component_ok`：各成分が `MapOK` を満たす（頂点条件と連結性も成分に制限できる）。
+- `sum_components`：|P| + |C| ≤ |L| + 2k（k = |R|）。
+- `H_count`：成分（`inl r`）と Area（`inr a`）を頂点、outermost 以外の Circuit c を辺 (成分(c), c の Area) とするグラフ H は、connected から連結。したがって k + |A| ≤ |C|。
+- `PLCA_euler_le`：（euler を仮定せずに）つねに |P| + 2|A| ≤ |L| + |C|。
+- `euler_tight`：euler が成り立てば k + |A| = |C|（H は木）、かつ各成分で |P_r| + |C_r| = |L_r| + 2（球面）。
+
+段階 3 で使う予定の数え上げ（最も深い成分の存在を、木のたどりなしで示す）：
+Circuit が 2 つ以上の Area を「多い Area」、成分 K について「o であるか多い Area に属する K の Circuit の数」を m_K とする。
+H の辺のうち多い Area へ行くものの数を E' とすると、1 つだけの Area は葉なので E' = (|C| − 1) − (1 つだけの Area の数) = k + (多い Area の数) − 1、
+また E' ≥ 2·(多い Area の数)、Σ m_K = E' + 1。すべての K で m_K ≥ 2 と仮定すると矛盾するので、m_K ≤ 1 の成分 K がある。
+この K では、高々 1 つを除くすべての Circuit c の Area が [c] だけ（穴なし）。
+
 当初足りなかった土台：組合せ地図（向きつき Line、Circuit による「次」、点のまわりの回転）について、オイラー標数 χ ≤ 2、橋と面の関係、耳分解の存在。リスト上で一から作るか、math-comp の fourcolor（hypermap の genus・Euler・Jordan の形式化がある）を使うかの選択が必要。
 
 ### B の次の段階（設計、2026-12-01 01:40）

@@ -23,3 +23,9 @@ Print Assumptions PLCAeq_vertex.
 (* 組合せ地図のオイラー標数：頂点条件をもつ連結な地図で |P| + |C| <= |L| + 2。期待値: Closed *)
 From PLCA Require Import MapEuler.
 Print Assumptions map_euler.
+
+(* B の段階 2：連結成分に分けて、つねに |P| + 2|A| <= |L| + |C|。
+   euler が成り立てば、成分と Area を結ぶグラフ H は木で、各成分は球面。期待値: Closed *)
+From PLCA Require Import Components.
+Print Assumptions PLCA_euler_le.
+Print Assumptions euler_tight.

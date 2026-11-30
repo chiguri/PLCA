@@ -605,7 +605,7 @@ destruct (separating_dec P L C M) as [[l [c1 [c2 [Hl [H1 [H2 [Ne [I1 I2]]]]]]]] 
   assert (IH' := IH (length (L' L l)) ltac:(lia) P (L' L l) _ eq_refl M').
   rewrite <- EL, <- EC, Nat.add_succ_r; simpl; apply le_n_S; exact IH'.
 - assert (HC := single_face P L C M Same).
-  assert (HP := connected_edges L P (mo_NoDupP _ _ _ M)
+  assert (HP := connected_edges Nat.eq_dec L P (mo_NoDupP _ _ _ M)
      (fun e He => conj (mo_LP _ _ _ M _ e He (or_introl eq_refl)) (mo_LP _ _ _ M _ e He (or_intror eq_refl)))
      (mo_conn _ _ _ M)).
   assert (HP' : length P <= S (length L)) by exact HP.

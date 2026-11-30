@@ -19,3 +19,7 @@ Print Assumptions IPLCA_vertex.
 
 (* 頂点条件も PLCA-equivalence で保たれる。期待値: Closed *)
 Print Assumptions PLCAeq_vertex.
+
+(* 組合せ地図のオイラー標数：頂点条件をもつ連結な地図で |P| + |C| <= |L| + 2。期待値: Closed *)
+From PLCA Require Import MapEuler.
+Print Assumptions map_euler.

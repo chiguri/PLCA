@@ -23,6 +23,8 @@ theories/IPLCAconnected.v
 theories/IPLCAeuler.v
 theories/PLCAvertex.v
 theories/IPLCAvertex.v
+theories/Graph.v
+theories/MapEuler.v
 theories/IPLCAplanarity.v
 theories/ReplaceCircuit.v
 theories/PLCAconnectpath.v

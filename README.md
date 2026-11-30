@@ -114,7 +114,9 @@ Area が周の Circuit の左側にあるという埋め込みの約束のもと
 3. 外した式が条件をすべて満たすこと、足し戻すと元と同値になること（簿記的だが量が多い）。
 4. 同値の特徴づけ（論文 Lemma 4.2）。PLCA2 の `PLCAequivalence.v`・`PLCAequivalenceIso.v` にあるが、Rocq 9 では自動生成の変数名の違いで多数壊れている。
 
-形式化で足りないのは 1 と 2 の土台：組合せ地図（向きつき Line、Circuit による「次」、点のまわりの回転）について、オイラー標数 χ ≤ 2、橋と面の関係、耳分解の存在。リスト上で一から作るか、math-comp の fourcolor（hypermap の genus・Euler・Jordan の形式化がある）を使うかの選択が必要。
+**進捗：** 1 の土台として `Graph.v`（連結なグラフでは 辺 ≥ 点 − 1）と `MapEuler.v`（`map_euler`：頂点条件をもつ連結な地図で |P| + |C| ≤ |L| + 2、両側が別の Circuit である Line を外す帰納法）を証明済み（公理なし）。
+
+当初足りなかった土台：組合せ地図（向きつき Line、Circuit による「次」、点のまわりの回転）について、オイラー標数 χ ≤ 2、橋と面の関係、耳分解の存在。リスト上で一から作るか、math-comp の fourcolor（hypermap の genus・Euler・Jordan の形式化がある）を使うかの選択が必要。
 
 ## 未移植（`wip/`）
 

@@ -165,6 +165,13 @@ Circuit c が l と reverse l の両方を含むなら、l を外したグラフ
 c を l X1 (reverse l) X2 と回したとき、連結なら X1・X2 は空でなく（空なら端点から出る Line が r だけになる、`X1_nonempty`）、
 c を X1 と X2 に分けた地図が `MapOK` を満たす（`split_ok`）ので、`map_euler` に反する。
 
+**手順 1 済（2026-12-01、`Ear.v`、公理なし）：** `last_ear`：G が連結で橋がなく（`conn_on`・`bridgeless_on`、橋がないは「各 Line の両端が、その Line を除いてもつながる」）、
+H ⊆ G も連結で橋がなく空でなく、H にない G の Line があるとき、H ⊆ H' ⊆ G で連結・橋なしの H' と、H' に対する耳 F（`ear`）があって、G = H' ∪ F。
+- 耳 F は y から z への walk で、出発点が互いに異なり（`map fst F` が NoDup）、z は途中に現れず、y = z なら 3 本以上。y・z は H' に触れ、途中の点は H' に触れない。F の Line は G にあり H' にない。
+- `ear_exists`：H の外で H に触れる Line e = (u, w) を取る（なければ連結性から境目の Line を取る、`crossing`）。w も H に触れれば [e] が耳。そうでなければ G − e で w から u へ戻る単純な道（`simple_walk`）の、最初に H に触れるところまでを e につなぐ（`first_hit`）。
+- `ear_ul_distinct`：耳の Line は向きを無視しても互いに異なる。`ext_conn`・`ext_bl`：H に耳を足しても連結で橋がない。
+- `last_ear`：H の外の G の Line の数についての帰納法。
+
 当初足りなかった土台：組合せ地図（向きつき Line、Circuit による「次」、点のまわりの回転）について、オイラー標数 χ ≤ 2、橋と面の関係、耳分解の存在。リスト上で一から作るか、math-comp の fourcolor（hypermap の genus・Euler・Jordan の形式化がある）を使うかの選択が必要。
 
 ### B の次の段階（設計、2026-12-01 01:40）

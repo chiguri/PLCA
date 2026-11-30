@@ -37,3 +37,7 @@ Print Assumptions deepest.
 (* 球面（|P| + |C| = |L| + 2 の連結な地図）では、両側が同じ Circuit の Line は橋。期待値: Closed *)
 From PLCA Require Import Split.
 Print Assumptions same_face_bridge.
+
+(* グラフの耳分解：連結で橋のない G と H ⊆ G に対し、最後の耳がある。期待値: Closed *)
+From PLCA Require Import Ear.
+Print Assumptions last_ear.

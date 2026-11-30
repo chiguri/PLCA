@@ -44,6 +44,18 @@ PLCA2（Coq 8.4pl6 向け、最終コミット 859b682 / 2016-08-03）を Rocq 9
 - `theories/` の PLCA2 由来ファイルは Rocq 9.0.0 + Stdlib 9.0.0 でコンパイル成功。
 - `IPLCA_satisfies_planarity_condition`（帰納的 PLCA は constraints / consistency / connected / euler を満たす）は公理・admit なし。
 
+## 反例：平面性条件だけでは平面にならない（2026-12-01）
+
+`tests/TwoSquares.v`。2 つの正方形 Q1 = u-a-v-b と Q2 = u-c-v-d が、向かい合う 2 点 u, v だけを共有する。
+Circuit は各正方形を一周するもの（両向き）だけにし、o = Q1r、A = [[Q1]; [Q2]; [Q2r]] とする。
+
+- `two_squares_planarity_condition`：constraints・consistency・connected・euler（6 − 8 − 4 + 2·3 = 0）をすべて満たす。
+- `two_squares_not_planar`：埋め込みは存在しない。Q2 の点 c は outermost の内側にあるので、Area [Q1] の巻き数が 1 になり、「Area の中に他の Point がない」に反する。
+- `planarity_condition_not_sufficient`、`PLCA_is_planar_statement_fails`：したがって目標2（条件のもとで euler ⇔ 平面）は、今の条件のままでは偽。
+- いずれも公理なし（Closed under the global context）。
+
+原因：各 Point のまわりで Circuit がどうつながるかを、条件が何も縛っていない。u には 4 本の Line が出ているが、Circuit をたどると (u,a)→(u,b) と (u,c)→(u,d) の 2 組に分かれ、平面の点のまわりのように 1 周にならない。いわば 2 つの球面を 2 点でくっつけた形で、euler の数え方ではこのずれが打ち消されてしまう。
+
 ## 目標2・3 の進め方（案）
 
 記号：Cond = constraints ∧ consistency ∧ connected、Emb = 埋め込みが存在（PLCAplanar）、I = 帰納的構築、≈ = PLCA-equivalence。
@@ -90,6 +102,7 @@ make
 rocq c -Q theories PLCA Assumptions.v
 rocq c -Q theories PLCA tests/Examples.v
 rocq c -Q theories PLCA tests/Triangle.v
+rocq c -Q theories PLCA tests/TwoSquares.v
 ```
 
 ## 移植方法（記録）

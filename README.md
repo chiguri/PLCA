@@ -172,7 +172,12 @@ H ⊆ G も連結で橋がなく空でなく、H にない G の Line がある�
 - `ear_ul_distinct`：耳の Line は向きを無視しても互いに異なる。`ext_conn`・`ext_bl`：H に耳を足しても連結で橋がない。
 - `last_ear`：H の外の G の Line の数についての帰納法。
 
-**手順 3 の地図の部分 済（2026-12-01 04:05、`EarDelete.v`、公理なし）：** `ear_delete_ok`（新しい地図が `MapOK`）、`ear_delete_sphere`（|P| + |C| = |L| + 2 が保たれる。耳の Line が向きを無視しても互いに異なることを仮定に使う）。
+**手順 3 の地図の部分 済（2026-12-01 03:53、`EarDelete.v`、公理なし）：** `ear_delete_ok`（新しい地図が `MapOK`）、`ear_delete_sphere`（|P| + |C| = |L| + 2 が保たれる。耳の Line が向きを無視しても互いに異なることを仮定に使う）。
+**手順 3 済（2026-12-01 04:10、`EarFace.v`、公理なし）：** `map_ear`：球面の地図で、どの Circuit も l と reverse l を両方含まない（`two_sided`）とき、
+`last_ear` の結果（H'、耳 F、G = H' ∪ F、H' は連結で橋なし）から、F ++ U・(reverse_linelist F) ++ W の形の Circuit n1 ≠ n2 で、
+U ++ W ≠ []、n1 と n2 は F 以外を共有しない（U の d について reverse d は W にない）、耳を外した地図も MapOK で球面、となるものがある。
+F が両側で連続することは、途中の点から出る Line が 2 本だけであることと `two_sided` から（`face_next`・`face_next_rev`・`chain_rot`）。
+F 以外を共有しないことは、共有すると外した地図で両側が同じになり `same_face_bridge` に反し、H' に橋がないことと矛盾する、で示した。
 以下は設計時の記述（02:25）： 耳を外した地図。仮定は、n1 = F ++ U、n2 = (reverse_linelist F) ++ W（回転を除いて）、
 F の途中の点に触れる Line は F のものだけ、U ++ W ≠ []、外した後のグラフが連結。新しい地図は
 P' = P から途中の点を除く、L' = L から F の Line を除く、C' = (U ++ W) :: (C から n1, n2 を除く)。

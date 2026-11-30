@@ -33,6 +33,7 @@ theories/EarDelete.v
 theories/EarFace.v
 theories/Removable.v
 theories/Stage3.v
+theories/PLCAeq2.v
 theories/IPLCAplanarity.v
 theories/ReplaceCircuit.v
 theories/PLCAconnectpath.v

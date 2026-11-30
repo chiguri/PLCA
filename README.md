@@ -233,6 +233,17 @@ Y' の対応する Circuit m' は U ++ W の勝手な回転で、lyz（単独な
   「n1 と n2 は F 以外を共有しない」に反するので、W = []。lyz = [] は途切れようがない（y = z で add_inpath）。
   この結論は `map_cases`・`stage3` の結論に直接入れた（2026-12-01 04:08：(n1 ≠ c0 ∧ n2 ≠ c0) ∨ (n1 = c0 ∧ W = []) ∨ (n2 = c0 ∧ U = [])）。
 
+**4.1 の一部 済（2026-12-01 04:09、`PLCAeq2.v`、公理なし）：** `listR`・`PLCAeq2` の定義と、listR の基本（cons・app・並べ替え・長さ・対応する要素を取り出す `listR_in`）。
+B の帰納法の中では ≈' に条件の保存則は要らない（Y' ≈' X' から I の構成子の前提を移すのと、Y ≈' X をリストの対応で示すだけ）。保存則は目標2（埋め込みの保存）のときに示す。
+
+**4.2 の作業項目（外した式 X' が条件と euler を満たす）：** X' = (P' P F, L' L F, (U ++ W) :: C − {n1, n2}, A', o)、
+A' = (m :: (a1 − n1)) :: (A − {a1, [n2]})（a1 は n1 の Area、n2 は単独、m = U ++ W）。
+- constraints：m は閉じた trail で長さ 3 以上（向きを無視して同じ Line を 2 度通らない閉じた walk は trail、長さ 2 なら同じ Line の往復になり two_sided に反する）。
+  Area の条件：同じ Area の異なる Circuit は別の成分にある（H が木なので重複辺がない：重複辺を 1 本除いても連結で connected_edges に反する）ので、m と a1 の他の Circuit は点を共有しない。
+- consistency の 14 項目：K の部分は ear_data の ed_map（MapOK）から、他の成分はそのまま。o ≠ n1, n2、m は o の回転でない、DistinctC は Line の共有から。
+- vertex：K の点は ed_map の頂点条件（Cr r 上）を C' 全体へ移す（他の成分の Circuit は K の Line を含まない）。他の点はそのまま。
+- connected：成分の連結性と H の連結性から PLCAconnected を組み立てる補題（`connect_H` の逆向き）が要る。
+- euler：算術。
 **作業の分け方：** (4.1) ≈' の定義と保存則、(4.2) 外した X' が条件と euler を満たすこと、(4.3) Y' 上で lxy・lyz・lzx を選んで I の構成子を使い Y ≈' X を示す、(4.4) 基底（single_loop）、(4.5) |L| についての帰納法でまとめる。
 
 ## C・D の分析と B 以降の進め方（2026-12-01 03:48）

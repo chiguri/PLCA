@@ -29,6 +29,7 @@ theories/Components.v
 theories/Deepest.v
 theories/Split.v
 theories/Ear.v
+theories/EarDelete.v
 theories/IPLCAplanarity.v
 theories/ReplaceCircuit.v
 theories/PLCAconnectpath.v

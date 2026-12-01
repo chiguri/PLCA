@@ -38,6 +38,7 @@ theories/Stage4.v
 theories/Reduce.v
 theories/ReduceLoop.v
 theories/ReAddBase.v
+theories/ReAdd.v
 theories/IPLCAplanarity.v
 theories/ReplaceCircuit.v
 theories/PLCAconnectpath.v

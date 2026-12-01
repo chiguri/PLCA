@@ -440,6 +440,22 @@ intro H; apply in_app_or in H; destruct H as [H | H].
 - apply Surv'; [apply W_L, H | apply W_surv, H].
 Qed.
 
+Lemma yz_on_m (p : Point) : p = y \/ p = z -> exists d, In d m /\ InPL p d.
+Proof.
+intro Pyz.
+destruct (list_case U) as [EU | [u [U' EU]]]; destruct (list_case W) as [EW | [w [W' EW]]].
+  - exfalso; apply UWne; rewrite EU, EW; reflexivity.
+  - destruct (@exists_last _ W ltac:(rewrite EW; discriminate)) as [Wa [wk EWk]].
+    destruct Pyz as [-> | ->]; [exists w; split; [apply in_or_app; right; rewrite EW; now left | left; exact (W_head w W' EW)] |].
+    exists wk; split; [apply in_or_app; right; rewrite EWk; apply in_or_app; right; now left | right; exact (W_last wk Wa EWk)].
+  - destruct (@exists_last _ U ltac:(rewrite EU; discriminate)) as [Ua [uk EUk]].
+    destruct Pyz as [-> | ->]; [exists uk; split; [apply in_or_app; left; rewrite EUk; apply in_or_app; right; now left | right; exact (U_last uk Ua EUk)] |].
+    exists u; split; [apply in_or_app; left; rewrite EU; now left | left; exact (U_head u U' EU)].
+  - destruct (@exists_last _ U ltac:(rewrite EU; discriminate)) as [Ua [uk EUk]].
+    destruct Pyz as [-> | ->]; [exists uk; split; [apply in_or_app; left; rewrite EUk; apply in_or_app; right; now left | right; exact (U_last uk Ua EUk)] |].
+    exists u; split; [apply in_or_app; left; rewrite EU; now left | left; exact (U_head u U' EU)].
+Qed.
+
 Theorem ear_delete_pre : PreMap P' L' C'.
 Proof.
 assert (NDU : NoDup U) by exact (nodup_app_r _ _ ND1).
@@ -461,18 +477,7 @@ constructor.
     - assert (Hm : In (fst f) (map fst F)) by (apply in_map, Hf).
       rewrite EF1 in Hm; simpl in Hm; destruct Hm as [E | Hm]; [left; rewrite <- E; exact Ey | exfalso; apply NI; rewrite EF1; exact Hm].
     - destruct (eq_dline_dec f fm) as [-> | Nf]; [right; exact Ez | exfalso; exact (NI (snd_in_I f Hf Nf))]. }
-  assert (Ex : exists d, In d m /\ InPL p d).
-  { destruct (list_case U) as [EU | [u [U' EU]]]; destruct (list_case W) as [EW | [w [W' EW]]].
-    - exfalso; apply UWne; rewrite EU, EW; reflexivity.
-    - destruct (@exists_last _ W ltac:(rewrite EW; discriminate)) as [Wa [wk EWk]].
-      destruct Pyz as [-> | ->]; [exists w; split; [apply in_or_app; right; rewrite EW; now left | left; exact (W_head w W' EW)] |].
-      exists wk; split; [apply in_or_app; right; rewrite EWk; apply in_or_app; right; now left | right; exact (W_last wk Wa EWk)].
-    - destruct (@exists_last _ U ltac:(rewrite EU; discriminate)) as [Ua [uk EUk]].
-      destruct Pyz as [-> | ->]; [exists uk; split; [apply in_or_app; left; rewrite EUk; apply in_or_app; right; now left | right; exact (U_last uk Ua EUk)] |].
-      exists u; split; [apply in_or_app; left; rewrite EU; now left | left; exact (U_head u U' EU)].
-    - destruct (@exists_last _ U ltac:(rewrite EU; discriminate)) as [Ua [uk EUk]].
-      destruct Pyz as [-> | ->]; [exists uk; split; [apply in_or_app; left; rewrite EUk; apply in_or_app; right; now left | right; exact (U_last uk Ua EUk)] |].
-      exists u; split; [apply in_or_app; left; rewrite EU; now left | left; exact (U_head u U' EU)]. }
+  assert (Ex := yz_on_m p Pyz).
   destruct Ex as [d [Hd Hpd]].
   destruct (LIn_cases _ _ (m_L' d Hd)) as [X | X]; [exists d; split; assumption |].
   exists (reverse d); split; [exact X | destruct d; unfold InPL, reverse in *; simpl in *; tauto].

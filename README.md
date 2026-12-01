@@ -240,7 +240,8 @@ B の帰納法の中では ≈' に条件の保存則は要らない（Y' ≈' X
 `ear_delete_pre`：耳を外した地図は（連結性なしで）PreMap を満たす。`ear_delete_ok` はこれと連結性から出る。
 これで耳の手術を成分ごとではなく式全体にそのまま当てはめられ、consistency の多く（PL・LP・LC・CL・Circuit・DistinctP/L/C）と頂点条件が PreMap から出る。
 **4.2 進捗（2026-12-01 11:45、`Reduce.v`、公理なし）：** 外した式の定義（P2・L2・C2・A2、a1' = m :: (a1 − n1)）。
-`PM2`（PreMap）、`CS2`（consistency の 14 項目）済。Stage4.v に `plca_premap`（式全体が PreMap）と `global_out` を追加。
+`PM2`（PreMap）、`CS2`（consistency の 14 項目）、`CT2`（constraints）、`VX2`（vertex）、`EU2`（euler）、`CN2`（connected、写像 φ で導出を移す）済。
+まとめて `reduce_condition`：耳を外した式は平面性条件をすべて満たす（2026-12-01 11:48）。Stage4.v に `plca_premap`（式全体が PreMap）と `global_out` を追加。
 **4.2 の作業項目（外した式 X' が条件と euler を満たす）：** X' = (P' P F, L' L F, (U ++ W) :: C − {n1, n2}, A', o)、
 A' = (m :: (a1 − n1)) :: (A − {a1, [n2]})（a1 は n1 の Area、n2 は単独、m = U ++ W）。
 - constraints：m は閉じた trail で長さ 3 以上（向きを無視して同じ Line を 2 度通らない閉じた walk は trail、長さ 2 なら同じ Line の往復になり two_sided に反する）。

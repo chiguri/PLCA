@@ -293,19 +293,17 @@ A' = (m :: (a1 − n1)) :: (A − {a1, [n2]})（a1 は n1 の Area、n2 は単�
 
 ## 未移植（`wip/`）
 
-Realizability（Theorem 5.2）や MergeArea 関連の 11 ファイル。機械変換だけでは通っていない（`PLCAequivalence.v` の同値関係の定義部分は `theories/PLCAequiv.v` に取り出し済み）。
-元から PLCA2 時点で `admit` / `Admitted` が残っているもの：
+PLCA2 由来で、機械変換だけでは通っていない参照用のファイル（git 管理外）。2026-12-01 12:22 に、B の証明で置き換わった 8 ファイル
+（MergeArea.v・MAconnected.v・MAconsistency.v・MAeuler.v・MAexists.v・MAplanarity.v・PLCAplanarInOut.v・IPLCArealizability.v）を削除した。
+旧版の |A| についての帰納法（Area を合わせる MA_Relation）は、Realize.v の |L| についての帰納法（耳・単純閉路を外す）で置き換えた。元のファイルは PLCA2 に残っている。
 
-| ファイル | 残っている穴 |
+| ファイル | 残す理由 |
 |---|---|
-| IPLCArealizability.v | `admit` 1 箇所（177 行付近） |
-| MAconnected.v | `Admitted`（中身は admit のみ） |
-| MAconsistency.v | `admit` 6 箇所 |
-| MAexists.v | `Admitted` 2 つ |
-| PLCAplanarInOut.v | `Admitted` 4 つ + `admit` 1 |
+| PLCAequivalence.v | `PLCAeq_planar`（同値な式も条件を満たす）。≈' について同じことを示せば `IPLCA_validity` の ← 向きが出るので、その参考（定義部分は `theories/PLCAequiv.v` に取り出し済み） |
+| PLCAequivalenceIso.v | 旧来の同値性と、対象ごとの対応（≈' に近い形）の行き来。目標2で ≈' から埋め込みの保存を引き出すときの参考 |
+| PLCAsubdivision.v | admit なしの小さい補題（各 Line の両向きを含む Circuit・Area がある）。今の証明では未使用 |
 
-Rocq 9 で最初に止まる箇所：PLCAequivalence.v 259 行（bullet）、MergeArea.v 93 行、PLCAplanarInOut.v 162 行（自動命名の変化）。
-PLCA2 時点（8.4）でこれらがそもそもビルドできていたかは未確認。
+Rocq 9 で最初に止まる箇所：PLCAequivalence.v 259 行（bullet）。
 
 ## ビルド
 

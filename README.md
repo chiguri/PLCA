@@ -236,6 +236,9 @@ Y' の対応する Circuit m' は U ++ W の勝手な回転で、lyz（単独な
 **4.1 の一部 済（2026-12-01 04:09、`PLCAeq2.v`、公理なし）：** `listR`・`PLCAeq2` の定義と、listR の基本（cons・app・並べ替え・長さ・対応する要素を取り出す `listR_in`）。
 B の帰納法の中では ≈' に条件の保存則は要らない（Y' ≈' X' から I の構成子の前提を移すのと、Y ≈' X をリストの対応で示すだけ）。保存則は目標2（埋め込みの保存）のときに示す。
 
+**4.2 の方針変更（2026-12-01 11:40）：** MapEuler.v に `PreMap`（MapOK から連結性を除いたもの）を追加し、EarDelete.v の仮定を PreMap に弱めた。
+`ear_delete_pre`：耳を外した地図は（連結性なしで）PreMap を満たす。`ear_delete_ok` はこれと連結性から出る。
+これで耳の手術を成分ごとではなく式全体にそのまま当てはめられ、consistency の多く（PL・LP・LC・CL・Circuit・DistinctP/L/C）と頂点条件が PreMap から出る。
 **4.2 の作業項目（外した式 X' が条件と euler を満たす）：** X' = (P' P F, L' L F, (U ++ W) :: C − {n1, n2}, A', o)、
 A' = (m :: (a1 − n1)) :: (A − {a1, [n2]})（a1 は n1 の Area、n2 は単独、m = U ++ W）。
 - constraints：m は閉じた trail で長さ 3 以上（向きを無視して同じ Line を 2 度通らない閉じた walk は trail、長さ 2 なら同じ Line の往復になり two_sided に反する）。

@@ -344,12 +344,12 @@ assert (UWne : U ++ W <> []).
   destruct (Gen _ _ R (or_introl eq_refl)) as [X | X]; apply NdyF; rewrite X.
   - apply In_LIn; rewrite EF1; now left.
   - apply In_LIn_rev; rewrite reverse_reverse', EF2; apply in_or_app; right; now left. }
-assert (Mk := ear_delete_ok P L C F U W n1 n2 y z M Hn1 Hn2 Ne R1 R2 Wk Fne NDF Iout' Nz UWne Conn' f1 fm F1 F2 EF1 EF2 Ey Ez).
-assert (Sk := ear_delete_sphere P L C F U W n1 n2 y z M Hn1 Hn2 Ne R1 NDF f1 fm F1 EF1 Ey Ez UD Sph).
+assert (Mk := ear_delete_ok P L C F U W n1 n2 y z (pre_of_map _ _ _ M) Hn1 Hn2 Ne R1 R2 Wk Fne NDF Iout' Nz UWne Conn' f1 fm F1 F2 EF1 EF2 Ey Ez).
+assert (Sk := ear_delete_sphere P L C F U W n1 n2 y z (pre_of_map _ _ _ M) Hn1 Hn2 Ne R1 NDF f1 fm F1 EF1 Ey Ez UD Sph).
 exists U, W, n1, n2; do 6 (split; [assumption |]); split; [| split; assumption].
 (* n1 と n2 は F 以外を共有しない *)
 intros d Hd Hd'.
-apply (same_face_bridge _ _ _ (U ++ W) d Mk Sk (m_L' P L C F U W n1 n2 M Hn1 Hn2 Ne R1 R2 d ltac:(apply in_or_app; now left))
+apply (same_face_bridge _ _ _ (U ++ W) d Mk Sk (m_L' P L C F U W n1 n2 (pre_of_map _ _ _ M) Hn1 Hn2 Ne R1 R2 d ltac:(apply in_or_app; now left))
   ltac:(left; reflexivity) ltac:(apply in_or_app; now left) ltac:(apply in_or_app; now right)).
 intros p q Hp Hq; apply In_P' in Hp, Hq.
 apply (gconn_LIn_mono (rem_ul d H')).

@@ -615,3 +615,28 @@ Qed.
 Theorem map_euler (P : list Point) (L : list Line) (C : list Circuit) :
   MapOK P L C -> length P + length C <= length L + 2.
 Proof. intro M; exact (map_euler_n (length L) P L C eq_refl M). Qed.
+
+(** ** 連結性を除いた地図の条件 *)
+
+Record PreMap (P : list Point) (L : list Line) (C : list Circuit) : Prop := {
+  pm_LP : forall p l, In l L -> InPL p l -> In p P;
+  pm_PL : forall p, In p P -> exists l, In l L /\ InPL p l;
+  pm_dart : forall d, LIn d L -> exists c, In c C /\ In d c;
+  pm_CL : forall c d, In c C -> In d c -> LIn d L;
+  pm_uniq : forall c1 c2 d, In c1 C -> In c2 C -> In d c1 -> In d c2 -> c1 = c2;
+  pm_nodupc : forall c, In c C -> NoDup c;
+  pm_len : forall c, In c C -> 2 <= length c;
+  pm_closed : forall c d d', In c C -> cyc_next c d d' -> snd d = fst d';
+  pm_NoDupP : NoDup P;
+  pm_NoDupL : NoDup L;
+  pm_ulL : forall l1 l2, In l1 L -> In l2 L -> eq_ul l1 l2 -> l1 = l2;
+  pm_NoDupC : NoDup C;
+  pm_noloop : forall l, In l L -> fst l <> snd l;
+  pm_vertex : PLCAvertex P L C
+}.
+
+Lemma pre_of_map (P : list Point) (L : list Line) (C : list Circuit) : MapOK P L C -> PreMap P L C.
+Proof. intro M; destruct M; constructor; assumption. Qed.
+
+Lemma map_of_pre (P : list Point) (L : list Line) (C : list Circuit) : PreMap P L C -> gconnected P L -> MapOK P L C.
+Proof. intros M Hc; destruct M; constructor; assumption. Qed.

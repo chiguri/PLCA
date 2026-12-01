@@ -40,7 +40,7 @@ Section EarDel.
 Variables (P : list Point) (L : list Line) (C : list Circuit).
 Variables (F U W : list Line) (n1 n2 : Circuit) (y z : Point).
 
-Hypothesis M : MapOK P L C.
+Hypothesis M : PreMap P L C.
 Hypothesis Hn1 : In n1 C.
 Hypothesis Hn2 : In n2 C.
 Hypothesis Ne : n1 <> n2.
@@ -71,9 +71,9 @@ Hypothesis Conn : gconnected P' L'.
 (** *** 基本の事実 *)
 
 Lemma ND1 : NoDup (F ++ U).
-Proof. apply (Permutation_NoDup (RotPerm _ _ R1)), (mo_nodupc _ _ _ M n1 Hn1). Qed.
+Proof. apply (Permutation_NoDup (RotPerm _ _ R1)), (pm_nodupc _ _ _ M n1 Hn1). Qed.
 Lemma ND2 : NoDup (rF ++ W).
-Proof. apply (Permutation_NoDup (RotPerm _ _ R2)), (mo_nodupc _ _ _ M n2 Hn2). Qed.
+Proof. apply (Permutation_NoDup (RotPerm _ _ R2)), (pm_nodupc _ _ _ M n2 Hn2). Qed.
 
 Lemma in_n1 (x : Line) : In x n1 <-> In x (F ++ U).
 Proof. split; intro H; [apply (Permutation_in _ (RotPerm _ _ R1)) | apply (Permutation_in _ (Permutation_sym (RotPerm _ _ R1)))]; exact H. Qed.
@@ -95,7 +95,7 @@ Lemma W_n2 (x : Line) : In x W -> In x n2.
 Proof. intro H; apply in_n2, in_or_app; now right. Qed.
 
 Lemma circ_of (x : Line) (c0 c : Circuit) : In c0 C -> In c C -> In x c0 -> In x c -> c0 = c.
-Proof. intros H0 H Hx H1; exact (mo_uniq _ _ _ M c0 c x H0 H Hx H1). Qed.
+Proof. intros H0 H Hx H1; exact (pm_uniq _ _ _ M c0 c x H0 H Hx H1). Qed.
 
 Definition surv (d : Line) : Prop := ~ LIn d F.
 
@@ -153,14 +153,14 @@ Lemma rF_last : rF = reverse_linelist F1 ++ [reverse f1].
 Proof. rewrite EF1, reverse_linelist_cons; reflexivity. Qed.
 
 Lemma closed1 (u v : Line) : cyc_next (F ++ U) u v -> snd u = fst v.
-Proof. intro H; exact (mo_closed _ _ _ M n1 u v Hn1 (cyc1 u v H)). Qed.
+Proof. intro H; exact (pm_closed _ _ _ M n1 u v Hn1 (cyc1 u v H)). Qed.
 Lemma closed2 (u v : Line) : cyc_next (rF ++ W) u v -> snd u = fst v.
-Proof. intro H; exact (mo_closed _ _ _ M n2 u v Hn2 (cyc2 u v H)). Qed.
+Proof. intro H; exact (pm_closed _ _ _ M n2 u v Hn2 (cyc2 u v H)). Qed.
 
 Lemma len_n1 : 2 <= length (F ++ U).
-Proof. rewrite <- (Permutation_length (RotPerm _ _ R1)); exact (mo_len _ _ _ M n1 Hn1). Qed.
+Proof. rewrite <- (Permutation_length (RotPerm _ _ R1)); exact (pm_len _ _ _ M n1 Hn1). Qed.
 Lemma len_n2 : 2 <= length (rF ++ W).
-Proof. assert (E := Permutation_length (RotPerm _ _ R2)); assert (H := mo_len _ _ _ M n2 Hn2); unfold Circuit, Line in *; lia. Qed.
+Proof. assert (E := Permutation_length (RotPerm _ _ R2)); assert (H := pm_len _ _ _ M n2 Hn2); unfold Circuit, Line in *; lia. Qed.
 
 (** U が空でなければ、先頭は z から、末尾は y へ *)
 Lemma U_head (u : Line) (U' : list Line) : U = u :: U' -> fst u = z.
@@ -218,14 +218,14 @@ Qed.
 
 Lemma noloop_LIn' (x : Line) : LIn x L -> fst x <> snd x.
 Proof.
-intro H; apply LIn_cases in H; destruct H as [H | H]; [exact (mo_noloop _ _ _ M x H) |].
-assert (N := mo_noloop _ _ _ M _ H); destruct x; unfold reverse in N; simpl in *; congruence.
+intro H; apply LIn_cases in H; destruct H as [H | H]; [exact (pm_noloop _ _ _ M x H) |].
+assert (N := pm_noloop _ _ _ M _ H); destruct x; unfold reverse in N; simpl in *; congruence.
 Qed.
 
 Lemma U_L (x : Line) : In x U -> LIn x L.
-Proof. intro H; exact (mo_CL _ _ _ M n1 x Hn1 (U_n1 x H)). Qed.
+Proof. intro H; exact (pm_CL _ _ _ M n1 x Hn1 (U_n1 x H)). Qed.
 Lemma W_L (x : Line) : In x W -> LIn x L.
-Proof. intro H; exact (mo_CL _ _ _ M n2 x Hn2 (W_n2 x H)). Qed.
+Proof. intro H; exact (pm_CL _ _ _ M n2 x Hn2 (W_n2 x H)). Qed.
 
 Lemma m_len2 : 2 <= length m.
 Proof.
@@ -383,7 +383,7 @@ apply LIn_cases in H; destruct H as [H | H].
 Qed.
 
 Lemma N_fst (a d : Line) : N a d -> fst d = fst a.
-Proof. intros [c [Hc Hn]]; symmetry; assert (E := mo_closed _ _ _ M c _ _ Hc Hn); destruct a; exact E. Qed.
+Proof. intros [c [Hc Hn]]; symmetry; assert (E := pm_closed _ _ _ M c _ _ Hc Hn); destruct a; exact E. Qed.
 
 Lemma reach_transfer (a b : Line) :
   clos_refl_trans_1n Line N a b -> ~ In (fst a) I -> surv b ->
@@ -423,7 +423,7 @@ Qed.
 
 Lemma LP' (p : Point) (x : Line) : In x L' -> InPL p x -> In p P'.
 Proof.
-intros Hx Hp; apply In_L' in Hx; destruct Hx as [Hx S]; apply In_P'; split; [exact (mo_LP _ _ _ M p x Hx Hp) |].
+intros Hx Hp; apply In_L' in Hx; destruct Hx as [Hx S]; apply In_P'; split; [exact (pm_LP _ _ _ M p x Hx Hp) |].
 intro HI; exact (S (Iout p HI x Hx Hp)).
 Qed.
 
@@ -440,7 +440,7 @@ intro H; apply in_app_or in H; destruct H as [H | H].
 - apply Surv'; [apply W_L, H | apply W_surv, H].
 Qed.
 
-Theorem ear_delete_ok : MapOK P' L' C'.
+Theorem ear_delete_pre : PreMap P' L' C'.
 Proof.
 assert (NDU : NoDup U) by exact (nodup_app_r _ _ ND1).
 assert (NDW : NoDup W) by exact (nodup_app_r _ _ ND2).
@@ -449,16 +449,35 @@ assert (m_n12 : forall x, In x m -> In x n1 \/ In x n2)
   by (intros x H; apply in_app_or in H; destruct H; [left; apply U_n1 | right; apply W_n2]; assumption).
 constructor.
 - exact LP'.
-- intros p Hp.
-  destruct m as [| d0 m'] eqn:Em; [exfalso; exact (UWne eq_refl) |].
-  assert (Hd0 : LIn d0 L') by (apply m_L'; rewrite Em; now left).
-  assert (P0 : In (fst d0) P') by (apply (LIn_LP' _ d0 Hd0); left; reflexivity).
-  assert (P1 : In (snd d0) P') by (apply (LIn_LP' _ d0 Hd0); right; reflexivity).
-  destruct (Nat.eq_dec p (fst d0)) as [-> | Np].
-  + apply (gconn_first L' _ (snd d0)); [apply Conn; assumption | apply noloop_LIn', (proj1 (L'_LIn _ Hd0))].
-  + apply (gconn_first L' _ (fst d0)); [apply Conn; assumption | exact Np].
+- intros p Hp; apply In_P' in Hp; destruct Hp as [Hp NI].
+  destruct (pm_PL _ _ _ M p Hp) as [l [Hl Hpl]].
+  destruct (LIn_dec l F) as [HF | HF]; [| exists l; split; [apply In_L'; split; assumption | exact Hpl]].
+  assert (Pyz : p = y \/ p = z).
+  { apply LIn_cases in HF.
+    assert (Ex : exists f, In f F /\ (p = fst f \/ p = snd f)).
+    { destruct HF as [X | X]; [exists l; split; [exact X | destruct Hpl; [left | right]; congruence] |].
+      exists (reverse l); split; [exact X | destruct l; unfold InPL, reverse in *; simpl in *; destruct Hpl; [right | left]; congruence]. }
+    destruct Ex as [f [Hf [-> | ->]]].
+    - assert (Hm : In (fst f) (map fst F)) by (apply in_map, Hf).
+      rewrite EF1 in Hm; simpl in Hm; destruct Hm as [E | Hm]; [left; rewrite <- E; exact Ey | exfalso; apply NI; rewrite EF1; exact Hm].
+    - destruct (eq_dline_dec f fm) as [-> | Nf]; [right; exact Ez | exfalso; exact (NI (snd_in_I f Hf Nf))]. }
+  assert (Ex : exists d, In d m /\ InPL p d).
+  { destruct (list_case U) as [EU | [u [U' EU]]]; destruct (list_case W) as [EW | [w [W' EW]]].
+    - exfalso; apply UWne; rewrite EU, EW; reflexivity.
+    - destruct (@exists_last _ W ltac:(rewrite EW; discriminate)) as [Wa [wk EWk]].
+      destruct Pyz as [-> | ->]; [exists w; split; [apply in_or_app; right; rewrite EW; now left | left; exact (W_head w W' EW)] |].
+      exists wk; split; [apply in_or_app; right; rewrite EWk; apply in_or_app; right; now left | right; exact (W_last wk Wa EWk)].
+    - destruct (@exists_last _ U ltac:(rewrite EU; discriminate)) as [Ua [uk EUk]].
+      destruct Pyz as [-> | ->]; [exists uk; split; [apply in_or_app; left; rewrite EUk; apply in_or_app; right; now left | right; exact (U_last uk Ua EUk)] |].
+      exists u; split; [apply in_or_app; left; rewrite EU; now left | left; exact (U_head u U' EU)].
+    - destruct (@exists_last _ U ltac:(rewrite EU; discriminate)) as [Ua [uk EUk]].
+      destruct Pyz as [-> | ->]; [exists uk; split; [apply in_or_app; left; rewrite EUk; apply in_or_app; right; now left | right; exact (U_last uk Ua EUk)] |].
+      exists u; split; [apply in_or_app; left; rewrite EU; now left | left; exact (U_head u U' EU)]. }
+  destruct Ex as [d [Hd Hpd]].
+  destruct (LIn_cases _ _ (m_L' d Hd)) as [X | X]; [exists d; split; assumption |].
+  exists (reverse d); split; [exact X | destruct d; unfold InPL, reverse in *; simpl in *; tauto].
 - intros d Hd; destruct (L'_LIn d Hd) as [HdL Sd].
-  destruct (mo_dart _ _ _ M d HdL) as [c [Hc Hdc]].
+  destruct (pm_dart _ _ _ M d HdL) as [c [Hc Hdc]].
   destruct (ldec c n1) as [-> | N1]; [| destruct (ldec c n2) as [-> | N2]].
   + apply in_n1, in_app_or in Hdc; destruct Hdc as [H | H]; [exfalso; exact (surv_notF d Sd H) |].
     exists m; split; [exact in_C'_m | apply in_or_app; now left].
@@ -466,7 +485,7 @@ constructor.
     exists m; split; [exact in_C'_m | apply in_or_app; now right].
   + exists c; split; [apply in_C'_rest; auto | exact Hdc].
 - intros c d Hc Hd; destruct (C'_cases c Hc) as [-> | [HcC [N1 N2]]]; [exact (m_L' d Hd) |].
-  apply Surv'; [exact (mo_CL _ _ _ M c d HcC Hd) | exact (other_surv c d HcC N1 N2 Hd)].
+  apply Surv'; [exact (pm_CL _ _ _ M c d HcC Hd) | exact (other_surv c d HcC N1 N2 Hd)].
 - intros c c' d Hc Hc' Hd Hd'.
   destruct (C'_cases c Hc) as [-> | [HcC [N1 N2]]], (C'_cases c' Hc') as [-> | [HcC' [N1' N2']]]; auto.
   + exfalso; destruct (m_n12 d Hd) as [H | H].
@@ -475,11 +494,11 @@ constructor.
   + exfalso; destruct (m_n12 d Hd') as [H | H].
     * exact (N1 (circ_of d c n1 HcC Hn1 Hd H)).
     * exact (N2 (circ_of d c n2 HcC Hn2 Hd H)).
-  + exact (mo_uniq _ _ _ M c c' d HcC HcC' Hd Hd').
-- intros c Hc; destruct (C'_cases c Hc) as [-> | [HcC _]]; [| exact (mo_nodupc _ _ _ M c HcC)].
+  + exact (pm_uniq _ _ _ M c c' d HcC HcC' Hd Hd').
+- intros c Hc; destruct (C'_cases c Hc) as [-> | [HcC _]]; [| exact (pm_nodupc _ _ _ M c HcC)].
   apply NoDup_app'; assumption.
-- intros c Hc; destruct (C'_cases c Hc) as [-> | [HcC _]]; [exact m_len2 | exact (mo_len _ _ _ M c HcC)].
-- intros c d d' Hc Hn; destruct (C'_cases c Hc) as [-> | [HcC _]]; [| exact (mo_closed _ _ _ M c d d' HcC Hn)].
+- intros c Hc; destruct (C'_cases c Hc) as [-> | [HcC _]]; [exact m_len2 | exact (pm_len _ _ _ M c HcC)].
+- intros c d d' Hc Hn; destruct (C'_cases c Hc) as [-> | [HcC _]]; [| exact (pm_closed _ _ _ M c d d' HcC Hn)].
   apply cyc_next_app_inv in Hn.
   destruct Hn as [H | [H | [[a [b [Ea Eb]]] | [[a [b [Ea Eb]]] | [[EU H] | [EW H]]]]]].
   + apply closed1, cyc_next_adj, adj_app_r, H.
@@ -490,24 +509,26 @@ constructor.
     rewrite (W_last d (d' :: l0) ltac:(rewrite E0; reflexivity)), (W_head d' (l0 ++ [d]) E0); symmetry; exact (yz_of_U EU).
   + destruct H as [A | [l0 E0]]; [apply closed1, cyc_next_adj, adj_app_r, A |].
     rewrite (U_last d (d' :: l0) ltac:(rewrite E0; reflexivity)), (U_head d' (l0 ++ [d]) E0); exact (yz_of_W EW).
-- apply NoDup_filter, (mo_NoDupP _ _ _ M).
-- apply NoDup_filter, (mo_NoDupL _ _ _ M).
-- intros x x' Hx Hx' E; apply In_L' in Hx, Hx'; apply (mo_ulL _ _ _ M); tauto.
+- apply NoDup_filter, (pm_NoDupP _ _ _ M).
+- apply NoDup_filter, (pm_NoDupL _ _ _ M).
+- intros x x' Hx Hx' E; apply In_L' in Hx, Hx'; apply (pm_ulL _ _ _ M); tauto.
 - constructor.
   + intro H; apply in_remove in H; destruct H as [H N2]; apply in_remove in H; destruct H as [H N1].
     destruct m as [| d0 m'] eqn:Em; [exact (UWne eq_refl) |].
     destruct (m_n12 d0 ltac:(now left)) as [I1 | I2].
     * exact (N1 (circ_of d0 _ n1 H Hn1 ltac:(now left) I1)).
     * exact (N2 (circ_of d0 _ n2 H Hn2 ltac:(now left) I2)).
-  + apply NoDup_remove_gen, NoDup_remove_gen, (mo_NoDupC _ _ _ M).
-- intros x Hx; apply In_L' in Hx; exact (mo_noloop _ _ _ M x (proj1 Hx)).
+  + apply NoDup_remove_gen, NoDup_remove_gen, (pm_NoDupC _ _ _ M).
+- intros x Hx; apply In_L' in Hx; exact (pm_noloop _ _ _ M x (proj1 Hx)).
 - intros p d d' Hp [Ed Hd] [Ed' Hd'].
   apply In_P' in Hp; destruct (L'_LIn d Hd) as [HdL Sd], (L'_LIn d' Hd') as [HdL' Sd'].
-  assert (R := mo_vertex _ _ _ M p d d' (proj1 Hp) (conj Ed HdL) (conj Ed' HdL')).
+  assert (R := pm_vertex _ _ _ M p d d' (proj1 Hp) (conj Ed HdL) (conj Ed' HdL')).
   apply clos_rt_rt1n in R.
   exact (proj1 (reach_transfer d d' R ltac:(rewrite Ed; exact (proj2 Hp)) Sd') Sd).
-- exact Conn.
 Qed.
+
+Theorem ear_delete_ok : MapOK P' L' C'.
+Proof. exact (map_of_pre _ _ _ ear_delete_pre Conn). Qed.
 
 (** *** 長さ：χ は変わらない *)
 
@@ -520,9 +541,9 @@ Proof. induction l as [| a l IH]; simpl; [reflexivity |]; destruct (f a); simpl;
 Lemma I_in_P (p : Point) : In p I -> In p P.
 Proof.
 intro H; rewrite EF1 in H; simpl in H; apply in_map_iff in H; destruct H as [f [<- Hf]].
-assert (HL : LIn f L) by (apply (mo_CL _ _ _ M n1 f Hn1), F_n1; rewrite EF1; now right).
-apply LIn_cases in HL; destruct HL as [H | H]; [apply (mo_LP _ _ _ M _ f H); left; reflexivity |].
-apply (mo_LP _ _ _ M _ _ H); destruct f; unfold InPL, reverse; simpl; tauto.
+assert (HL : LIn f L) by (apply (pm_CL _ _ _ M n1 f Hn1), F_n1; rewrite EF1; now right).
+apply LIn_cases in HL; destruct HL as [H | H]; [apply (pm_LP _ _ _ M _ f H); left; reflexivity |].
+apply (pm_LP _ _ _ M _ _ H); destruct f; unfold InPL, reverse; simpl; tauto.
 Qed.
 
 Lemma length_P' : length P' + length I = length P.
@@ -530,7 +551,7 @@ Proof.
 assert (E := length_filter_neg (fun p => if in_dec Nat.eq_dec p I then true else false) P).
 assert (NDI : NoDup I) by (rewrite EF1 in NDF; simpl in NDF; apply NoDup_cons_iff in NDF; rewrite EF1; exact (proj2 NDF)).
 assert (Pm : Permutation (filter (fun p => if in_dec Nat.eq_dec p I then true else false) P) I).
-{ apply NoDup_Permutation; [apply NoDup_filter, (mo_NoDupP _ _ _ M) | exact NDI |].
+{ apply NoDup_Permutation; [apply NoDup_filter, (pm_NoDupP _ _ _ M) | exact NDI |].
   intro p; rewrite filter_In; destruct (in_dec Nat.eq_dec p I); split; try tauto; [intro H; split; [apply I_in_P, H | reflexivity] | intros [_ D]; discriminate]. }
 rewrite (Permutation_length Pm) in E. unfold P'.
 replace (filter (fun p => if in_dec Nat.eq_dec p I then false else true) P)
@@ -545,7 +566,7 @@ Lemma gL_ul (f : Line) : eq_ul (gL f) f.
 Proof. unfold gL; destruct (in_dec eq_dline_dec f L); [constructor | constructor 2; apply reverse_reverse']. Qed.
 
 Lemma F_L (f : Line) : In f F -> LIn f L.
-Proof. intro H; exact (mo_CL _ _ _ M n1 f Hn1 (F_n1 f H)). Qed.
+Proof. intro H; exact (pm_CL _ _ _ M n1 f Hn1 (F_n1 f H)). Qed.
 
 Lemma gL_in (f : Line) : In f F -> In (gL f) L.
 Proof.
@@ -566,13 +587,13 @@ Lemma length_L' : length L' + length F = length L.
 Proof.
 assert (E := length_filter_neg (fun l => if LIn_dec l F then true else false) L).
 assert (Pm : Permutation (filter (fun l => if LIn_dec l F then true else false) L) (map gL F)).
-{ apply NoDup_Permutation; [apply NoDup_filter, (mo_NoDupL _ _ _ M) | apply nodup_map_gL, UD |].
+{ apply NoDup_Permutation; [apply NoDup_filter, (pm_NoDupL _ _ _ M) | apply nodup_map_gL, UD |].
   intro l; rewrite filter_In, in_map_iff; split.
   - intros [Hl D]; destruct (LIn_dec l F) as [HF | _]; [| discriminate].
     apply LIn_cases in HF; destruct HF as [HF | HF].
     + exists l; split; [| exact HF]. unfold gL; destruct (in_dec eq_dline_dec l L); [reflexivity | contradiction].
     + exists (reverse l); split; [| exact HF]. unfold gL; destruct (in_dec eq_dline_dec (reverse l) L) as [Y | N].
-      * apply (mo_ulL _ _ _ M _ _ Y Hl); constructor 2; apply reverse_reverse'.
+      * apply (pm_ulL _ _ _ M _ _ Y Hl); constructor 2; apply reverse_reverse'.
       * apply reverse_reverse'.
   - intros [f [<- Hf]]; split; [exact (gL_in f Hf) |].
     destruct (LIn_dec (gL f) F) as [_ | N]; [reflexivity | exfalso; apply N].
@@ -587,8 +608,8 @@ Qed.
 Lemma length_C' : S (length C') = length C.
 Proof.
 unfold C'; cbn [length].
-assert (E1 := remove_length_in ldec n1 C (mo_NoDupC _ _ _ M) Hn1).
-assert (E2 := remove_length_in ldec n2 (remove ldec n1 C) (NoDup_remove_gen _ _ _ (mo_NoDupC _ _ _ M))
+assert (E1 := remove_length_in ldec n1 C (pm_NoDupC _ _ _ M) Hn1).
+assert (E2 := remove_length_in ldec n2 (remove ldec n1 C) (NoDup_remove_gen _ _ _ (pm_NoDupC _ _ _ M))
                  (in_in_remove _ _ (not_eq_sym Ne) Hn2)).
 unfold Circuit, Line in *; lia.
 Qed.

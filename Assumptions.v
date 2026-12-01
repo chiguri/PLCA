@@ -45,6 +45,7 @@ Print Assumptions last_ear.
 (* 耳を外した地図は MapOK を満たし、χ は変わらない。期待値: Closed *)
 From PLCA Require Import EarDelete.
 Print Assumptions ear_delete_ok.
+Print Assumptions ear_delete_pre.
 Print Assumptions ear_delete_sphere.
 
 (* 最後の耳を地図に当てはめる：両側の Circuit は耳だけを共有し、外した地図も球面。期待値: Closed *)

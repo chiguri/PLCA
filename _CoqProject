@@ -35,6 +35,7 @@ theories/Removable.v
 theories/Stage3.v
 theories/PLCAeq2.v
 theories/Stage4.v
+theories/Reduce.v
 theories/IPLCAplanarity.v
 theories/ReplaceCircuit.v
 theories/PLCAconnectpath.v

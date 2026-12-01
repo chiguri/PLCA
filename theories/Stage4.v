@@ -137,3 +137,49 @@ unfold Circuit, Line, Point in *; lia.
 Qed.
 
 End SameArea.
+
+(** ** 式全体が PreMap を満たす *)
+
+Section Global.
+
+Variables (P : list Point) (L : list Line) (C : list Circuit) (A : list Area) (o : Circuit).
+Hypothesis CT : PLCAconstraints L C A o.
+Hypothesis CS : PLCAconsistency P L C A o.
+Hypothesis VX : PLCAvertex P L C.
+
+Theorem plca_premap : PreMap P L C.
+Proof.
+assert (CS' := CS); destruct CS' as (PL & LP & LC & CL & CA & AC & O1 & O2 & CC & AA & DP & DL & DC & DA).
+assert (CT' := CT); destruct CT' as (LT & CTc & AT & OT).
+constructor.
+- exact LP.
+- exact PL.
+- intros d Hd; destruct (LC d Hd) as [c [I H]]; exists c; tauto.
+- intros c d Hc Hd; exact (CL d c Hc Hd).
+- intros c1 c2 d H1 H2 I1 I2; exact (CC d c1 c2 H1 H2 I1 I2).
+- intros c Hc; destruct (circ_trail L C A o CT c Hc) as [x [pl [T _]]]; exact (trail_NoDup T).
+- intros c Hc; destruct (circ_trail L C A o CT c Hc) as [x [pl [_ Le]]]; lia.
+- exact (circ_closed L C A o CT).
+- exact (NoDup_P P L C A o CS).
+- exact (NoDup_L P L C A o CS).
+- exact (ul_L P L C A o CS).
+- exact (NoDup_C P L C A o CS).
+- exact LT.
+- exact VX.
+Qed.
+
+(** 成分の耳の途中の点に触れる Line は、式全体で見ても F のものだけ *)
+Lemma global_out (r : Point) (F : list Line) :
+  (forall d, In d F -> LIn d (Lr P L r)) ->
+  (forall p, In p (tl (map fst F)) -> forall l, In l (Lr P L r) -> InPL p l -> LIn l F) ->
+  forall p, In p (tl (map fst F)) -> forall l, In l L -> InPL p l -> LIn l F.
+Proof.
+intros FL Out p Hp l Hl Hpl. apply (Out p Hp l); [| exact Hpl].
+assert (Rp : rep P L p = r).
+{ destruct F as [| f F']; [destruct Hp |]; simpl in Hp; apply in_map_iff in Hp; destruct Hp as [f' [<- Hf']].
+  exact (proj2 (proj1 (LIn_Lr P L C A o CS r f') (FL f' (or_intror Hf')))). }
+apply In_Lr; split; [exact Hl |].
+destruct Hpl as [<- | <-]; [exact Rp | rewrite <- (line_rep P L C A o CS l (In_LIn _ _ Hl)); exact Rp].
+Qed.
+
+End Global.

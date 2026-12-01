@@ -314,4 +314,64 @@ split; [| split; [| split; [| split]]].
 - exact Ro.
 Qed.
 
+(** ** add_inline で足し戻す（F が 1 本） *)
+
+Theorem readd_inline
+  (P' : list Point) (L' : list Line) (C' : list Circuit) (A' : list Area) (o' : Circuit)
+  (a' : Area) (m' : Circuit) (U1 U2 : list Line) :
+  I P' L' C' A' o' ->
+  PLCAeq2 P' L' C' A' o' (P2 P F) (L2 L F) (C2 C U W n1 n2) (A2 A U W n1 n2 a1) o ->
+  F = [(y, z)] ->
+  In a' A' -> In m' a' -> Rot m' m ->
+  listR Rot (set_remove eq_listline_dec m' a') (remove eq_listline_dec n1 a1) ->
+  listR (listR Rot) (set_remove eq_listcircuit_dec a' A') (remove eq_listcircuit_dec [n2] (remove eq_listcircuit_dec a1 A)) ->
+  listR Rot (set_remove eq_listline_dec m' C') (remove (list_eq_dec eq_dline_dec) n2 (remove (list_eq_dec eq_dline_dec) n1 C)) ->
+  m' = U2 ++ W ++ U1 -> U = U1 ++ U2 ->
+  exists P0 L0 C0 A0 o0, I P0 L0 C0 A0 o0 /\ PLCAeq2 P0 L0 C0 A0 o0 P L C A o.
+Proof.
+intros HI HE EF Ha' Hm' Rm Ra RA RC Em' EUs.
+destruct HE as (PmP & RL & _ & _ & Ro).
+assert (WU := walk_U); rewrite EUs in WU; destruct (walk_app_inv _ _ _ _ WU) as [x [W1 W2]].
+assert (WW := walk_W).
+assert (Em : m = U1 ++ U2 ++ W) by (rewrite EUs, <- app_assoc; reflexivity).
+assert (NLm : forall d, In d m -> fst d <> snd d) by (intros d Hd; exact (NL d (m_L d Hd))).
+assert (InU1 : forall d, In d U1 -> In d m) by (intros d Hd; rewrite Em; apply in_or_app; now left).
+assert (InU2 : forall d, In d U2 -> In d m) by (intros d Hd; rewrite Em; apply in_or_app; right; apply in_or_app; now left).
+assert (InW : forall d, In d W -> In d m) by (intros d Hd; apply in_or_app; now right).
+destruct (walk_trail x y U2 W2 (distinct_mid m U1 U2 W Dm Em) (fun d H => NLm d (InU2 d H))) as [pxy T1].
+destruct (walk_trail y z W WW (distinct_mid m (U1 ++ U2) W [] Dm ltac:(rewrite Em, app_nil_r, app_assoc; reflexivity)) (fun d H => NLm d (InW d H))) as [pyz T2].
+destruct (walk_trail z x U1 W1 (distinct_mid m [] U1 (U2 ++ W) Dm Em) (fun d H => NLm d (InU1 d H))) as [pzx T3].
+assert (H1 := Hn1 P L C r y z F U W n1 n2 D); assert (H2 := Hn2 P L C r y z F U W n1 n2 D).
+assert (Len1 : 3 <= length (F ++ U)) by (destruct (circ_trail L C A o CT n1 H1) as [_ [_ [_ Le]]]; assert (E0 := Permutation_length (RotPerm _ _ (R1 P L C r y z F U W n1 n2 D))); unfold Circuit, Line, Point in *; lia).
+assert (Len2 : 3 <= length (reverse_linelist F ++ W)) by (destruct (circ_trail L C A o CT n2 H2) as [_ [_ [_ Le]]]; assert (E0 := Permutation_length (RotPerm _ _ (R2 P L C r y z F U W n1 n2 D))); unfold Circuit, Line, Point in *; lia).
+rewrite EF in Len1, Len2; simpl in Len1, Len2.
+assert (C1 : 2 <= length W) by (unfold Line, Point in *; lia).
+assert (C2' : 2 <= length (U2 ++ U1)) by (rewrite EUs in Len1; rewrite length_app in Len1 |- *; unfold Line, Point in *; lia).
+assert (Nyz : y <> z) by (exact (NL (y, z) (FL' (y, z) ltac:(rewrite EF; now left)))).
+assert (NL' : ~ LIn (y, z) L').
+{ intro X; apply (listR_LIn _ _ _ RL) in X. apply L'_LIn in X; apply (proj2 X), In_LIn; rewrite EF; now left. }
+assert (Ha'' : In (U2 ++ W ++ U1) a') by (rewrite <- Em'; exact Hm').
+assert (Y := add_inline P' L' C' A' o' a' x y z pxy pyz pzx U2 W U1 HI Ha' Ha'' T1 T2 T3 NL' Nyz C1 C2').
+assert (Rnew1 : Rot ((z, y) :: W) n2).
+{ apply Rot_sym; assert (R := R2 P L C r y z F U W n1 n2 D); rewrite EF in R; exact R. }
+assert (Rnew2 : Rot (U2 ++ (y, z) :: U1) n1).
+{ apply (Rot_trans _ (F ++ U)); [| apply Rot_sym, (R1 P L C r y z F U W n1 n2 D)].
+  rewrite EUs, EF. change ([(y, z)] ++ U1 ++ U2) with ((y, z) :: U1 ++ U2). change ((y, z) :: U1 ++ U2) with (([(y, z)] ++ U1) ++ U2). exact (Rot_app U2 ([(y, z)] ++ U1)). }
+eexists; eexists; eexists; eexists; eexists; split; [exact Y |].
+rewrite <- Em'.
+split; [| split; [| split; [| split]]].
+- eapply Permutation_trans; [exact PmP |]. eapply Permutation_trans; [| apply Permutation_sym, perm_P].
+  rewrite EF; reflexivity.
+- apply (listR_perm_l _ (F ++ L')).
+  + apply (listR_perm_r _ _ (filter fF L ++ L2 L F)); [apply listR_app; [exact listR_F | exact RL] | apply Permutation_sym, perm_L].
+  + rewrite EF; reflexivity.
+- eapply listR_perm_r; [| exact (Permutation_sym perm_C)].
+  apply listR_cons; [exact Rnew1 | apply listR_cons; [exact Rnew2 | exact RC]].
+- eapply listR_perm_r; [| exact (Permutation_sym perm_A)].
+  apply listR_cons; [apply listR_cons; [exact Rnew1 | apply listR_nil] | apply listR_cons; [| exact RA]].
+  apply (listR_perm_r _ _ (n1 :: remove eq_listline_dec n1 a1)); [| apply Permutation_sym, perm_remove_cons; [exact (a1_nodup L C A o CT a1 Ha1) | exact I1]].
+  apply listR_cons; [exact Rnew2 | exact Ra].
+- exact Ro.
+Qed.
+
 End ReAdd.

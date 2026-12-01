@@ -65,3 +65,17 @@ Print Assumptions stage3.
 From PLCA Require Import Reduce ReduceLoop.
 Print Assumptions reduce_condition.
 Print Assumptions reduce_loop_condition.
+
+(* B の段階 4：耳・閉路を足し戻すと元の式と ≈'（PLCAeq2）。期待値: Closed *)
+From PLCA Require Import ReAddBase ReAdd ReAddLoop.
+Print Assumptions extract.
+Print Assumptions readd_path.
+Print Assumptions readd_inline.
+Print Assumptions readd_path_rev.
+Print Assumptions readd_inline_rev.
+Print Assumptions readd_loop.
+Print Assumptions base_loop.
+
+(* B のまとめ：平面性の条件を満たす PLCA 式は、I で作れる式と ≈'（PLCAeq2）の意味で等しい。期待値: Closed *)
+From PLCA Require Import Realize.
+Print Assumptions PLCA_realizable.

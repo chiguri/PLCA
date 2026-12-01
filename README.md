@@ -41,6 +41,8 @@ PLCA2（Coq 8.4pl6 向け、最終コミット 859b682 / 2016-08-03）を Rocq 9
 
 ### 平面性条件（論文 Theorem 5.1）
 
+- **B（組合せ的 Realizability）完了（2026-12-01 12:17）**：`Realize.v` の `PLCA_realizable`（条件 ∧ euler を満たす式は I で作れる式と ≈'）。公理なし。
+
 - `theories/` の PLCA2 由来ファイルは Rocq 9.0.0 + Stdlib 9.0.0 でコンパイル成功。
 - `IPLCA_satisfies_planarity_condition`（帰納的 PLCA は constraints / consistency / vertex / connected / euler を満たす）は公理・admit なし。頂点条件の部分は 2026-12-01 に追加。
 
@@ -246,6 +248,14 @@ B の帰納法の中では ≈' に条件の保存則は要らない（Y' ≈' X
 `ReAdd.v` の `readd_path`（F が 2 本以上で、m' = U2 ++ W ++ U1・U = U1 ++ U2・U ≠ [] のとき、Y' に add_inpath を使った式は元の式と ≈'）。
 `readd_inline`（F が 1 本のとき add_inline）、`ReAddLoop.v` の `readd_loop`（単純閉路の成分を add_loop で足し戻す）と `base_loop`（成分が 1 つで単純閉路なら single_loop と ≈'）も済（2026-12-01 12:04、公理なし）。
 `ReduceLoop.v`：単純閉路の成分（Circuit は c0 と g だけ、g は単独、c0 は a0 ≠ [c0] に属する）をまるごと外した式も平面性条件を満たす（`reduce_loop_condition`、2026-12-01 11:51、公理なし）。Stage4.v に `plca_premap`（式全体が PreMap）と `global_out` を追加。
+**4.5 済・B 完了（2026-12-01 12:17、`Realize.v`、公理なし）：** `PLCA_realizable`：PLCAplanarity_condition X（constraints・consistency・vertex・connected・euler）ならば、I で作れる Y があって Y ≈' X（PLCAeq2）。
+|L| についての強い帰納法（`PLCA_realizable_n`）。`stage3` の場合分けごとに：
+- 耳で両側とも c0 でない：両側とも単独なので a1 = [n1]。`ear_step` が `extract` の m' の形（`rot_shape`：U が途切れずに並ぶか W が並ぶか）と F の形（`F_shape`：1 本か 2 本以上）で readd_inline / readd_path / その逆向き版を選ぶ。
+- 耳で n1 = c0・W = []：`ear_c0`。n1 は outermost でない（outermost は単純な道なので点が重複しない（`o_nodup`）が、W = [] だと y = z で F ++ U に y が 2 度出る）。CA から a1 を取って `ear_step`。
+- 耳で n2 = c0・U = []：`ear_rev` で耳の向きを入れ替えて前の場合へ（P'・L'・C' は向きを入れ替えても同じ）。
+- 単純閉路で o がこの成分にある：c0 = o で `base_loop`。そうでなければ c0 の Area a0（a0 ≠ [c0]）を取り、`reduce_loop_condition`・帰納法・`readd_loop`。
+- |L| が減ること：`ear_L_lt`（F の Line が消える）、`L3_lt`（成分の Line が消える）。
+逆向き（I で作れる式と ≈' な式が条件を満たす）は、≈' が条件を保つことを示せば出る（未着手。目標2 の埋め込みの保存と合わせて扱う）。
 **4.2 の作業項目（外した式 X' が条件と euler を満たす）：** X' = (P' P F, L' L F, (U ++ W) :: C − {n1, n2}, A', o)、
 A' = (m :: (a1 − n1)) :: (A − {a1, [n2]})（a1 は n1 の Area、n2 は単独、m = U ++ W）。
 - constraints：m は閉じた trail で長さ 3 以上（向きを無視して同じ Line を 2 度通らない閉じた walk は trail、長さ 2 なら同じ Line の往復になり two_sided に反する）。

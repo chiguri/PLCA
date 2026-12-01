@@ -244,6 +244,7 @@ B の帰納法の中では ≈' に条件の保存則は要らない（Y' ≈' X
 まとめて `reduce_condition`：耳を外した式は平面性条件をすべて満たす（2026-12-01 11:48）。
 **4.3 進捗（2026-12-01 12:00、公理なし）：** `ReAddBase.v` の `extract`（≈' から m と a1' に対応する m'・a' を Y' から取り出す）、
 `ReAdd.v` の `readd_path`（F が 2 本以上で、m' = U2 ++ W ++ U1・U = U1 ++ U2・U ≠ [] のとき、Y' に add_inpath を使った式は元の式と ≈'）。
+`readd_inline`（F が 1 本のとき add_inline）、`ReAddLoop.v` の `readd_loop`（単純閉路の成分を add_loop で足し戻す）と `base_loop`（成分が 1 つで単純閉路なら single_loop と ≈'）も済（2026-12-01 12:04、公理なし）。
 `ReduceLoop.v`：単純閉路の成分（Circuit は c0 と g だけ、g は単独、c0 は a0 ≠ [c0] に属する）をまるごと外した式も平面性条件を満たす（`reduce_loop_condition`、2026-12-01 11:51、公理なし）。Stage4.v に `plca_premap`（式全体が PreMap）と `global_out` を追加。
 **4.2 の作業項目（外した式 X' が条件と euler を満たす）：** X' = (P' P F, L' L F, (U ++ W) :: C − {n1, n2}, A', o)、
 A' = (m :: (a1 − n1)) :: (A − {a1, [n2]})（a1 は n1 の Area、n2 は単独、m = U ++ W）。

@@ -62,5 +62,6 @@ From PLCA Require Import Stage3.
 Print Assumptions stage3.
 
 (* B の段階 4：耳を外した式も平面性条件（constraints・consistency・vertex・connected・euler）を満たす。期待値: Closed *)
-From PLCA Require Import Reduce.
+From PLCA Require Import Reduce ReduceLoop.
 Print Assumptions reduce_condition.
+Print Assumptions reduce_loop_condition.
